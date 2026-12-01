@@ -12,21 +12,15 @@ import io.papermc.hangar.model.db.Table;
 import io.swagger.v3.core.converter.ModelConverters;
 import io.swagger.v3.oas.models.Operation;
 import io.swagger.v3.oas.models.info.Info;
-import io.swagger.v3.oas.models.media.Schema;
 import io.swagger.v3.oas.models.media.StringSchema;
 import io.swagger.v3.oas.models.parameters.Parameter;
 import io.swagger.v3.oas.models.security.SecurityScheme;
 import jakarta.servlet.http.HttpServletRequest;
-import java.lang.reflect.Field;
-import java.lang.reflect.Method;
 import java.math.BigDecimal;
-import java.util.ArrayList;
-import java.util.HashSet;
+import java.util.Comparator;
 import java.util.List;
 import java.util.Locale;
 import java.util.Optional;
-import java.util.Set;
-import org.checkerframework.checker.nullness.qual.Nullable;
 import org.springdoc.core.customizers.OpenApiCustomizer;
 import org.springdoc.core.customizers.OperationCustomizer;
 import org.springdoc.core.customizers.ParameterCustomizer;
@@ -47,7 +41,6 @@ import org.springframework.context.annotation.Primary;
 import org.springframework.core.MethodParameter;
 import org.springframework.http.MediaType;
 import org.springframework.stereotype.Component;
-import org.springframework.util.ReflectionUtils;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.method.HandlerMethod;
 
@@ -111,45 +104,9 @@ public class SwaggerConfig {
     @Bean
     public GroupedOpenApi combinedOpenApi(CustomScanner customScanner) {
         return GroupedOpenApi.builder().group("combined").pathsToMatch("/api/**")
-            .addOpenApiCustomizer(this.requiredByDefaultCustomizer())
             .addOpenApiCustomizer(this.exceptionCustomizer())
             .addOperationCustomizer(customScanner)
             .build();
-    }
-
-    public OpenApiCustomizer requiredByDefaultCustomizer() {
-        return openAPI -> {
-            for (final Schema<?> schema : openAPI.getComponents().getSchemas().values()) {
-                if (schema.getProperties() != null) {
-                    try {
-                        final Class<?> clazz = Class.forName(schema.getName());
-                        final Set<String> requiredKeys = new HashSet<>();
-                        for (final String key : schema.getProperties().keySet()) {
-                            final Field field = ReflectionUtils.findField(clazz, key);
-
-                            if (field != null && (field.getAnnotatedType().isAnnotationPresent(Nullable.class) || field.getAnnotatedType().isAnnotationPresent(jakarta.annotation.Nullable.class))) {
-                                continue;
-                            }
-
-                            Method method = null;
-                            for (final String prefix : List.of("get", "is", "has", "")) {
-                                method = ReflectionUtils.findMethod(clazz, !prefix.isEmpty() ? prefix + key.substring(0, 1).toUpperCase() + key.substring(1) : key);
-                                if (method != null) break;
-                            }
-
-                            if (method != null && (method.getAnnotatedReturnType().isAnnotationPresent(Nullable.class) || method.getAnnotatedReturnType().isAnnotationPresent(jakarta.annotation.Nullable.class))) {
-                                continue;
-                            }
-
-                            requiredKeys.add(key);
-                        }
-                        schema.required(new ArrayList<>(requiredKeys));
-                    } catch (final ClassNotFoundException e) {
-                        schema.required(new ArrayList<>(schema.getProperties().keySet()));
-                    }
-                }
-            }
-        };
     }
 
     public OpenApiCustomizer exceptionCustomizer() {
@@ -209,7 +166,11 @@ public class SwaggerConfig {
                 for (final var clazz : filters.value()) {
                     final var filter = this.filterRegistry.get(clazz);
 
-                    for (final String queryParamName : filter.getQueryParamNames()) {
+                    // query param names are a Set without stable iteration order, sort them so the spec doesn't change between runs
+                    final List<String> queryParamNames = filter.getQueryParamNames().stream()
+                        .sorted(Comparator.comparing((String name) -> filter.getDeprecatedQueryParamNames().containsKey(name)).thenComparing(Comparator.naturalOrder()))
+                        .toList();
+                    for (final String queryParamName : queryParamNames) {
                         final Parameter param = new Parameter()
                             .name(queryParamName)
                             .in("query")

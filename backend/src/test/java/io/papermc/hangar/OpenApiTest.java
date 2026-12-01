@@ -2,6 +2,7 @@ package io.papermc.hangar;
 
 import io.papermc.hangar.controller.helper.ControllerTest;
 import io.swagger.v3.core.util.Json;
+import java.util.stream.StreamSupport;
 import org.junit.jupiter.api.Test;
 import tools.jackson.databind.JsonNode;
 
@@ -28,5 +29,17 @@ class OpenApiTest extends ControllerTest {
         assertThat(parameters).anyMatch(parameter -> "owner".equals(parameter.path("name").asText()));
         assertThat(parameters).anyMatch(parameter -> "limit".equals(parameter.path("name").asText()));
         assertThat(parameters).anyMatch(parameter -> "offset".equals(parameter.path("name").asText()));
+
+        var parameterNames = StreamSupport.stream(parameters.spliterator(), false)
+            .map(parameter -> parameter.path("name").asText())
+            .toList();
+        assertThat(parameterNames.indexOf("query")).isNotNegative().isLessThan(parameterNames.indexOf("q"));
+
+        JsonNode required = specification.path("components").path("schemas").path("Project").path("required");
+        assertThat(required).anyMatch(property -> "id".equals(property.asText()));
+        assertThat(required).anyMatch(property -> "name".equals(property.asText()));
+        assertThat(required).anyMatch(property -> "namespace".equals(property.asText()));
+        assertThat(required).anyMatch(property -> "publishedAt".equals(property.asText()));
+        assertThat(required).anyMatch(property -> "userActions".equals(property.asText()));
     }
 }
