@@ -59,5 +59,10 @@ class OpenApiTest extends ControllerTest {
         // check that properties which are always serialized are required, including nullable ones
         Schema<?> project = specification.getComponents().getSchemas().get("Project");
         assertThat(project.getRequired()).contains("id", "name", "namespace", "publishedAt", "userActions");
+
+        // check that type-use @Nullable annotations (checkerframework) are picked up
+        Schema<?> license = specification.getComponents().getSchemas().get("ProjectLicense");
+        assertThat(license.getProperties().get("url").getTypes()).contains("string", "null");
+        assertThat(license.getProperties().get("type").getTypes()).doesNotContain("null");
     }
 }
