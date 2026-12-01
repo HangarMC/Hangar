@@ -41,5 +41,11 @@ class OpenApiTest extends ControllerTest {
         assertThat(required).anyMatch(property -> "namespace".equals(property.asText()));
         assertThat(required).anyMatch(property -> "publishedAt".equals(property.asText()));
         assertThat(required).anyMatch(property -> "userActions".equals(property.asText()));
+
+        JsonNode licenseProperties = specification.path("components").path("schemas").path("ProjectLicense").path("properties");
+        JsonNode urlTypes = licenseProperties.path("url").path("type");
+        assertThat(urlTypes).anyMatch(type -> "string".equals(type.asText()));
+        assertThat(urlTypes).anyMatch(type -> "null".equals(type.asText()));
+        assertThat(licenseProperties.path("type").path("type")).noneMatch(type -> "null".equals(type.asText()));
     }
 }
