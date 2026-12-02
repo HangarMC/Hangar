@@ -64,5 +64,25 @@ class OpenApiTest extends ControllerTest {
         Schema<?> license = specification.getComponents().getSchemas().get("ProjectLicense");
         assertThat(license.getProperties().get("url").getTypes()).contains("string", "null");
         assertThat(license.getProperties().get("type").getTypes()).doesNotContain("null");
+
+        // check that fields which are null for some entities are nullable
+        assertNullable(specification, "Project", "mainPageContent", "memberNames");
+        assertNullable(specification, "Version", "memberNames");
+        assertNullable(specification, "ProjectLicense", "name");
+        assertNullable(specification, "ProjectChannel", "description");
+        assertNullable(specification, "ProjectSettings", "sponsors");
+        assertNullable(specification, "LinkSection", "title");
+        assertNullable(specification, "User", "tagline");
+        assertThat(project.getProperties().get("userActions").getAnyOf())
+            .anyMatch(s -> ((Schema<?>) s).getTypes() != null && ((Schema<?>) s).getTypes().contains("null"));
+    }
+
+    private static void assertNullable(final OpenAPI specification, final String schemaName, final String... properties) {
+        Schema<?> schema = specification.getComponents().getSchemas().get(schemaName);
+        assertThat(schema).as(schemaName).isNotNull();
+        for (String property : properties) {
+            assertThat(schema.getRequired()).as(schemaName + ".required").contains(property);
+            assertThat(schema.getProperties().get(property).getTypes()).as(schemaName + "." + property).contains("null");
+        }
     }
 }
