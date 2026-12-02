@@ -14,6 +14,7 @@ import org.checkerframework.checker.nullness.qual.Nullable;
  */
 public record ProjectLicense(@Validate(SpEL = "@validations.regex(#root, @'hangar-io.papermc.hangar.config.hangar.HangarConfig'.projects.licenseNameRegex)", message = "project.new.error.invalidLicense")
                              @Validate(SpEL = "@validations.max(#root, @'hangar-io.papermc.hangar.config.hangar.HangarConfig'.projects.maxLicenseNameLen)", message = "project.new.error.tooLongLicense")
+                             @Nullable
                              String name,
                              @Validate(SpEL = "@validate.regex(#root, @'hangar-io.papermc.hangar.config.hangar.HangarConfig'.urlRegex)", message = "fieldError.url")
                              @Nullable

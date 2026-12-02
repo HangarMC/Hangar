@@ -8,17 +8,18 @@ import io.papermc.hangar.model.common.Color;
 import java.time.OffsetDateTime;
 import java.util.Collections;
 import java.util.Set;
+import org.checkerframework.checker.nullness.qual.Nullable;
 import org.jdbi.v3.core.enums.EnumByOrdinal;
 
 public class ProjectChannel extends Model implements Named {
 
     private final String name;
-    private final String description;
+    private final @Nullable String description;
     private final Color color;
     private final Set<ChannelFlag> flags;
 
     @JsonCreator
-    public ProjectChannel(final OffsetDateTime createdAt, final String name, final String description, @EnumByOrdinal final Color color, final Set<ChannelFlag> flags) {
+    public ProjectChannel(final OffsetDateTime createdAt, final String name, final @Nullable String description, @EnumByOrdinal final Color color, final Set<ChannelFlag> flags) {
         super(createdAt);
         this.name = name;
         this.description = description;
@@ -31,7 +32,7 @@ public class ProjectChannel extends Model implements Named {
         return this.name;
     }
 
-    public String getDescription() {
+    public @Nullable String getDescription() {
         return this.description;
     }
 
