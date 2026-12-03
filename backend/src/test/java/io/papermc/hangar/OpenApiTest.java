@@ -4,6 +4,7 @@ import io.papermc.hangar.controller.helper.ControllerTest;
 import io.swagger.parser.OpenAPIParser;
 import io.swagger.v3.oas.models.OpenAPI;
 import io.swagger.v3.oas.models.PathItem;
+import io.swagger.v3.oas.models.media.Schema;
 import io.swagger.v3.oas.models.parameters.Parameter;
 import io.swagger.v3.parser.core.models.ParseOptions;
 import io.swagger.v3.parser.core.models.SwaggerParseResult;
@@ -50,5 +51,38 @@ class OpenApiTest extends ControllerTest {
         assertThat(parameters.stream().anyMatch(p -> "owner".equals(p.getName()))).isTrue();
         assertThat(parameters.stream().anyMatch(p -> "limit".equals(p.getName()))).isTrue();
         assertThat(parameters.stream().anyMatch(p -> "offset".equals(p.getName()))).isTrue();
+
+        // check that filter params are emitted in a stable order
+        List<String> names = parameters.stream().map(Parameter::getName).toList();
+        assertThat(names.indexOf("query")).isNotNegative().isLessThan(names.indexOf("q"));
+
+        // check that properties which are always serialized are required, including nullable ones
+        Schema<?> project = specification.getComponents().getSchemas().get("Project");
+        assertThat(project.getRequired()).contains("id", "name", "namespace", "publishedAt", "userActions");
+
+        // check that type-use @Nullable annotations (checkerframework) are picked up
+        Schema<?> license = specification.getComponents().getSchemas().get("ProjectLicense");
+        assertThat(license.getProperties().get("url").getTypes()).contains("string", "null");
+        assertThat(license.getProperties().get("type").getTypes()).doesNotContain("null");
+
+        // check that fields which are null for some entities are nullable
+        assertNullable(specification, "Project", "mainPageContent", "memberNames");
+        assertNullable(specification, "Version", "memberNames");
+        assertNullable(specification, "ProjectLicense", "name");
+        assertNullable(specification, "ProjectChannel", "description");
+        assertNullable(specification, "ProjectSettings", "sponsors");
+        assertNullable(specification, "LinkSection", "title");
+        assertNullable(specification, "User", "tagline");
+        assertThat(project.getProperties().get("userActions").getAnyOf())
+            .anyMatch(s -> ((Schema<?>) s).getTypes() != null && ((Schema<?>) s).getTypes().contains("null"));
+    }
+
+    private static void assertNullable(final OpenAPI specification, final String schemaName, final String... properties) {
+        Schema<?> schema = specification.getComponents().getSchemas().get(schemaName);
+        assertThat(schema).as(schemaName).isNotNull();
+        for (String property : properties) {
+            assertThat(schema.getRequired()).as(schemaName + ".required").contains(property);
+            assertThat(schema.getProperties().get(property).getTypes()).as(schemaName + "." + property).contains("null");
+        }
     }
 }
