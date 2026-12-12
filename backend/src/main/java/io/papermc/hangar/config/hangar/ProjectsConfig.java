@@ -29,7 +29,7 @@ public record ProjectsConfig( // TODO split into ProjectsConfig and VersionsConf
                               @DefaultValue("5") int maxTags,
                               @DefaultValue("1000000") int contentMaxLen,
                               @DefaultValue("7000000") int maxFileSize,
-                              @DefaultValue("15000000") int maxTotalFilesSize,
+                              @DefaultValue("21000000") int maxTotalFilesSize,
                               @DefaultValue("true") boolean fileValidate, // TODO implement or remove
                               @DefaultValue("28") @DurationUnit(ChronoUnit.DAYS) Duration staleAge,
                               @DefaultValue("1h") String checkInterval, // TODO implement or remove
