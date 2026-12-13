@@ -6,7 +6,13 @@ allowBuilds:
   '@tree-sitter-grammars/tree-sitter-yaml': true
   core-js-pure: false
   esbuild: true
+  pnpm: true
   tree-sitter: true
   tree-sitter-json: true
   unrs-resolver: true
   vue-demi: true
+minimumReleaseAgeExclude:
+  - jsdom@31.3.0
+  - whatwg-url@17.3.2
+  - eslint-plugin-unicorn@81.0.1
+  - unplugin-icons@24.0.1

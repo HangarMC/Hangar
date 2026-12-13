@@ -17,6 +17,7 @@ const formattedError = computed<string | Ref<string> | undefined>(() => {
 
 <template>
   <!-- hardcoding the id is meh, but else hydration breaks and it doesn't actually seem to be used for accessibility? -->
+  <!-- @vue-ignore wtf is this container: Date type -->
   <Tooltip
     v-bind="$attrs"
     :shown="Boolean(formattedError)"

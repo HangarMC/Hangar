@@ -16,7 +16,7 @@ const starred = computed(() => props.project?.userActions?.starred);
 const watching = computed(() => props.project?.userActions?.watching);
 const starredCount = computed(() => props.project?.stats?.stars);
 const watchingCount = computed(() => props.project?.stats?.watchers);
-const reported = computed(() => props.project?.userActions?.flagged);
+const reported = computed({ get: () => props.project?.userActions?.flagged, set: (val) => (props.project!.userActions.flagged = val!) });
 
 const loggedIn = computed(() => Boolean(authStore.user));
 const isOwn = computed(() => Boolean(authStore.user && authStore.user.name === props.project?.namespace?.owner));

@@ -10,7 +10,7 @@ import { loadLocales } from "./app/i18n/i18n-util";
 // https://v3.nuxtjs.org/api/configuration/nuxt.config
 export default defineNuxtConfig({
   telemetry: false,
-  compatibilityDate: "2024-07-06",
+  compatibilityDate: "2026-12-13",
   components: [
     {
       path: "~/components",
@@ -142,6 +142,7 @@ export default defineNuxtConfig({
     componentIslands: true,
     asyncContext: true,
     typedPages: true,
+    viteEnvironmentApi: true,
   },
   typescript: {
     typeCheck: "build",

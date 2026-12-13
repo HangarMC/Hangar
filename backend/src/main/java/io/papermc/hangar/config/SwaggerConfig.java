@@ -279,14 +279,14 @@ public class SwaggerConfig {
             @io.swagger.v3.oas.annotations.Operation(hidden = true)
             @GetMapping(value = API_DOCS_URL, produces = MediaType.APPLICATION_JSON_VALUE)
             @Override
-            public byte[] openapiJson(final HttpServletRequest request, @Value(API_DOCS_URL) final String apiDocsUrl, final Locale locale) throws JsonProcessingException {
+            public byte[] openapiJson(final HttpServletRequest request, @Value(API_DOCS_URL) final String apiDocsUrl, final Locale locale) {
                 return publicApi.openapiJson(request, apiDocsUrl, locale);
             }
 
             @io.swagger.v3.oas.annotations.Operation(hidden = true)
             @GetMapping(value = DEFAULT_API_DOCS_URL_YAML, produces = APPLICATION_OPENAPI_YAML)
             @Override
-            public byte[] openapiYaml(final HttpServletRequest request, @Value(DEFAULT_API_DOCS_URL_YAML) final String apiDocsUrl, final Locale locale) throws JsonProcessingException {
+            public byte[] openapiYaml(final HttpServletRequest request, @Value(DEFAULT_API_DOCS_URL_YAML) final String apiDocsUrl, final Locale locale) {
                 return publicApi.openapiYaml(request, apiDocsUrl, locale);
             }
         };
