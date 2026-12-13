@@ -67,8 +67,7 @@ const filteredInvites = computed<(HangarProjectInvite | HangarOrganizationInvite
 });
 
 const isEmpty = computed(() => {
-  if (selectedTab.value === "invites") return inviteCount.value === 0;
-  return !notifications.value?.result.length;
+  return selectedTab.value === "invites" ? inviteCount.value === 0 : !notifications.value?.result.length;
 });
 
 const emptyTitle = computed(() => i18n.t(`notifications.emptyState.${selectedTab.value}.title`));

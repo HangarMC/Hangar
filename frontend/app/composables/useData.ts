@@ -479,10 +479,9 @@ export function useProjectVersions(
     () => false,
     ({ data }) => {
       const { offset, limit, channel, platform } = data;
-      if (router) {
-        const oldQuery = router.currentRoute.value.query;
-        router.replace({ query: { ...oldQuery, page: offset && limit ? Math.floor(offset / limit) : undefined, channel, platform } });
-      }
+      if (!router) return;
+      const oldQuery = router.currentRoute.value.query;
+      router.replace({ query: { ...oldQuery, page: offset && limit ? Math.floor(offset / limit) : undefined, channel, platform } });
     },
     undefined,
     true

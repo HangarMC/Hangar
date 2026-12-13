@@ -35,8 +35,8 @@ const pages = computed(() => Math.ceil(total.value / perPage.value));
 const visibleItems = computed(() => (isReadonly.value ? items.value.slice(page.value * perPage.value, (page.value + 1) * perPage.value) : items.value));
 
 const orderOptions = computed(() => [
-  { value: "newest" as const, label: props.resolved ? i18n.t("flagReview.sortRecentlyResolved") : i18n.t("flagReview.sortNewest") },
-  { value: "oldest" as const, label: props.resolved ? i18n.t("flagReview.sortLeastRecentlyResolved") : i18n.t("flagReview.sortOldest") },
+  { value: "newest" as const, label: i18n.t(props.resolved ? "flagReview.sortRecentlyResolved" : "flagReview.sortNewest") },
+  { value: "oldest" as const, label: i18n.t(props.resolved ? "flagReview.sortLeastRecentlyResolved" : "flagReview.sortOldest") },
 ]);
 const pageSizeOptions = PAGE_SIZES.map((size) => ({ value: size, label: size }));
 const perPageModel = computed({
@@ -56,9 +56,9 @@ const headerTitle = computed(() => {
   if (isReadonly.value) {
     return i18n.t("flags.allReports");
   }
-  return props.resolved ? i18n.t("flagReview.resolved") : i18n.t("flagReview.unresolved");
+  return i18n.t(props.resolved ? "flagReview.resolved" : "flagReview.unresolved");
 });
-const emptyText = computed(() => (isReadonly.value ? i18n.t("flags.noFlags") : i18n.t("flagReview.noFlags")));
+const emptyText = computed(() => (i18n.t(isReadonly.value ? "flags.noFlags" : "flagReview.noFlags")));
 
 function visibilityName(visibility: Visibility) {
   const data = useBackendData.visibilities.find((v) => v.name === visibility);
@@ -134,7 +134,7 @@ async function getNotifications(flag: HangarProjectFlag) {
               <Chip v-if="isReadonly" :tone="item.resolved ? 'green' : 'amber'">
                 <IconMdiFlagCheckered v-if="item.resolved" />
                 <IconMdiFlagOutline v-else />
-                {{ item.resolved ? i18n.t("flagReview.statusResolved") : i18n.t("flagReview.statusOpen") }}
+                {{ i18n.t(item.resolved ? "flagReview.statusResolved" : "flagReview.statusOpen") }}
               </Chip>
               <Chip :tone="isReadonly ? 'neutral' : 'amber'">
                 <IconMdiFlagOutline />

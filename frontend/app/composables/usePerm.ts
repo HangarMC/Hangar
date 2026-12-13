@@ -1,9 +1,9 @@
 import { NamedPermission } from "#shared/types/backend";
 
 /**
- * Checks if the supplier permission has all named permissions.
- * @param perms perms required
- */
+Checks if the supplier permission has all named permissions.
+@param perms perms required
+*/
 export function toNamedPermission(perms: string[]): NamedPermission[] {
   return perms.map((p) => {
     const perm = NamedPermission[p as keyof typeof NamedPermission];

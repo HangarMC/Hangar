@@ -101,48 +101,52 @@ export default defineNuxtRouteMiddleware(async (to, from) => {
     promises
   ) as string[] | undefined;
 
-  if (import.meta.server && promises?.length) {
-    try {
-      await Promise.all(promises);
-    } catch (err) {
-      const status = isAxiosError(err) ? err.response?.status : undefined;
-      if (status === 404) {
-        throw createError({ statusCode: 404, statusMessage: "Not found" });
-      }
-      // don't report a bad request as our own server error
-      if (status && status >= 400 && status < 500) {
-        throw createError({ statusCode: status, statusMessage: "Failed to load data" });
-      }
-      console.error("Failed to load data for route " + to.fullPath, err);
-      throw createError({ statusCode: 500, statusMessage: "Failed to load data" });
-    }
+  if (!import.meta.server || !promises?.length) {
+    return;
+  }
 
-    // check if we need to redirect to a proper casing
-    let newPath = to.fullPath;
-    if (username && user.value && user.value.name !== username) {
-      newPath = newPath.replace(username, user.value.name);
+  try {
+    await Promise.all(promises);
+  } catch (err) {
+    const status = isAxiosError(err) ? err.response?.status : undefined;
+    if (status === 404) {
+      throw createError({ statusCode: 404, statusMessage: "Not found" });
     }
-    if (projectName && project.value && project.value.name !== projectName) {
-      newPath = newPath.replace(projectName, project.value.name);
+    // don't report a bad request as our own server error
+    if (status && status >= 400 && status < 500) {
+      throw createError({ statusCode: status, statusMessage: "Failed to load data" });
     }
-    if (versionName && version.value && version.value.name !== versionName) {
-      newPath = newPath.replace(versionName, version.value.name);
-    }
-    if (pageName) {
-      const pageSlug = pageName.join("/");
-      if (page.value && page.value.slug !== pageSlug) {
-        newPath = newPath.replace(pageSlug, page.value.slug);
-      }
-    }
-    // check if we need to redirect to proper owner
-    if (projectName && username && project.value && project.value.namespace.owner !== username) {
-      newPath = newPath.replace(username, project.value.namespace.owner);
-    }
+    console.error("Failed to load data for route " + to.fullPath, err);
+    throw createError({ statusCode: 500, statusMessage: "Failed to load data" });
+  }
 
-    // do redirect
-    if (newPath !== to.fullPath) {
-      console.log("Redirect to " + newPath + " from (" + to.fullPath + ")");
-      return navigateTo(newPath, { redirectCode: 301 });
+  // check if we need to redirect to a proper casing
+  let newPath = to.fullPath;
+  if (username && user.value && user.value.name !== username) {
+    newPath = newPath.replace(username, user.value.name);
+  }
+  if (projectName && project.value && project.value.name !== projectName) {
+    newPath = newPath.replace(projectName, project.value.name);
+  }
+  if (versionName && version.value && version.value.name !== versionName) {
+    newPath = newPath.replace(versionName, version.value.name);
+  }
+  if (pageName) {
+    const pageSlug = pageName.join("/");
+    if (page.value && page.value.slug !== pageSlug) {
+      newPath = newPath.replace(pageSlug, page.value.slug);
     }
   }
+  // check if we need to redirect to proper owner
+  if (projectName && username && project.value && project.value.namespace.owner !== username) {
+    newPath = newPath.replace(username, project.value.namespace.owner);
+  }
+
+  // do redirect
+  if (newPath === to.fullPath) {
+    return;
+  }
+
+  console.log("Redirect to " + newPath + " from (" + to.fullPath + ")");
+  return navigateTo(newPath, { redirectCode: 301 });
 });

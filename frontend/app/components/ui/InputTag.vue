@@ -98,10 +98,7 @@ function add() {
 }
 
 const filteredOptions = computed(() => {
-  if (props.options) {
-    return props.options.filter((o) => !tags.value.includes(o));
-  }
-  return props.options;
+  return props.options ? props.options.filter((o) => !tags.value.includes(o)) : props.options;
 });
 </script>
 

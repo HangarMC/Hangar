@@ -26,13 +26,13 @@ const MIN_CONTRAST = 4.6;
 // as the bg lightens. "background-card" (slate-200 / slate-700, see color.css) is the least-contrasty
 // surface a tag realistically sits on in each mode, so targeting it is the binding case in both directions.
 const DARK_SURFACE_LUMINANCE = relativeLuminance([0x33, 0x41, 0x55]); // slate-700
-const LIGHT_SURFACE_LUMINANCE = relativeLuminance([0xe2, 0xe8, 0xf0]); // slate-200
+const LIGHT_SURFACE_LUMINANCE = relativeLuminance([0xE2, 0xE8, 0xF0]); // slate-200
 
 /**
- * Mixes an arbitrary backend colour toward black (light mode) or white (dark mode) until it clears
- * MIN_CONTRAST, preserving as much of the original hue as possible. Binary search because hues differ
- * wildly in how much mixing they need to reach the same contrast (yellow needs far more than indigo).
- */
+Mixes an arbitrary backend colour toward black (light mode) or white (dark mode) until it clears
+MIN_CONTRAST, preserving as much of the original hue as possible. Binary search because hues differ
+wildly in how much mixing they need to reach the same contrast (yellow needs far more than indigo).
+*/
 export function readableAccent(background?: string, dark = false): string | undefined {
   const rgb = background && hexToRgb(background);
   if (!rgb) return undefined;

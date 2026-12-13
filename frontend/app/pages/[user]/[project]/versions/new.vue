@@ -24,10 +24,7 @@ const steps: Step[] = [
     value: "artifact",
     header: t("version.new.steps.1.header"),
     beforeNext: async () => {
-      if (!(await v.value.$validate())) {
-        return false;
-      }
-      return createPendingVersion();
+      return (await v.value.$validate()) ? createPendingVersion() : false;
     },
     disableNext: computed(() => v.value.$errors.length > 0 || v.value.$pending),
   },
@@ -120,10 +117,7 @@ const loading = reactive({
 });
 
 const descriptionToLoad = computed(() => {
-  if (lastDescription.value) {
-    return lastDescription.value;
-  }
-  return pendingVersion.value?.description ?? "";
+  return lastDescription.value || (pendingVersion.value?.description ?? "");
 });
 
 const selectedChannel = ref<string>("Release");

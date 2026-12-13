@@ -7,7 +7,7 @@ export default withNuxt()
   .prepend({
     ignores: ["shared/types/backend/**", "app/types/generated/**"],
   })
-  .append(comments.recommended, unicorn.configs["flat/recommended"], oxlint.configs["flat/recommended"])
+  .append(comments.recommended, unicorn.configs.recommended, oxlint.configs["flat/recommended"])
   .append({
     name: "hangar",
     rules: {
@@ -48,5 +48,11 @@ export default withNuxt()
       "unicorn/prefer-simple-condition-first": "off",
       // toSorted is ES2023 and isn't polyfilled by the build, so it hard-crashes older browsers
       "unicorn/no-array-sort": "off",
+      "unicorn/no-null": "off",
+      // its stupid
+      "unicorn/prefer-minimal-ternary": "off",
+      // no u
+      "unicorn/prefer-options-parameter": "off",
+      " unicorn/prefer-ternary": "off",
     },
   });

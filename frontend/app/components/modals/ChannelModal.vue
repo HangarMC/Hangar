@@ -133,7 +133,7 @@ reset();
     <template #footer="{ on }">
       <Button variant="ghost" tone="neutral" v-on="on">{{ i18n.t("general.cancel") }}</Button>
       <Button :disabled="noChange || v.$errors.length > 0" @click="create(on.click)">
-        {{ edit ? i18n.t("general.save") : i18n.t("general.create") }}
+        {{ i18n.t(edit ? "general.save" : "general.create") }}
       </Button>
     </template>
   </Modal>

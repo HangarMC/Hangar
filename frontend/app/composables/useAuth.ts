@@ -38,10 +38,7 @@ class Auth {
       return false;
     }
     const decoded = jwtDecode<JwtPayload>(token);
-    if (!decoded.exp) {
-      return false;
-    }
-    return decoded.exp * 1000 > Date.now() - 10 * 1000; // check against 10 seconds earlier to mitigate tokens expiring mid-request
+    return !!decoded.exp && decoded.exp * 1000 > Date.now() - 10 * 1000; // check against 10 seconds earlier to mitigate tokens expiring mid-request
   }
 
   // TODO do we need to scope this to the user?
@@ -57,6 +54,7 @@ class Auth {
       return result;
     }
 
+    // oxlint-disable-next-line no-async-promise-executor
     this.refreshPromise = new Promise<false | string>(async (resolve) => {
       const refreshToken = useCookie("HangarAuth_REFRESH").value;
       if (import.meta.env.SSR && !refreshToken) {

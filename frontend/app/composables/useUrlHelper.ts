@@ -18,10 +18,7 @@ const isSafe = (urlString: string) => {
   try {
     const url = new URL(urlString);
     const host = url.hostname;
-    if (url.protocol?.startsWith("mailto")) {
-      return true;
-    }
-    if (!host || isSafeHost(host)) {
+    if (url.protocol?.startsWith("mailto") || !host || isSafeHost(host)) {
       return true;
     }
   } catch {

@@ -20,10 +20,7 @@ const props = withDefaults(
 const page = ref(props.serverPagination ? Math.ceil(props.serverPagination.offset / props.serverPagination.limit) : 0);
 
 const slicedItems = computed(() => {
-  if (props.serverPagination) {
-    return props.items;
-  }
-  return props.items?.slice(page.value * props.itemsPerPage, (page.value + 1) * props.itemsPerPage);
+  return props.serverPagination ? props.items : props.items?.slice(page.value * props.itemsPerPage, (page.value + 1) * props.itemsPerPage);
 });
 const pageCount = computed(() =>
   Math.ceil(

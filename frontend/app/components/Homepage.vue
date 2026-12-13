@@ -24,7 +24,7 @@ const sorters = [
 ];
 
 const toArray = (input: LocationQueryValue | LocationQueryValue[] | undefined): string[] =>
-  Array.isArray(input) ? (input as string[]) : input ? [input!] : [];
+  Array.isArray(input) ? (input as string[]) : (input ? [input!] : []);
 
 function filtersFromQuery() {
   return {
@@ -63,6 +63,7 @@ const filteredPlatformVersions = computed(() => {
   return versions.flatMap((version) => {
     if (version.version.toLowerCase().includes(search)) return [version];
     const subVersions = version.subVersions.filter((subVersion) => subVersion.toLowerCase().includes(search));
+    // eslint-disable-next-line unicorn/no-unnecessary-array-flat-map
     return subVersions.length > 0 ? [{ ...version, subVersions }] : [];
   });
 });
@@ -284,7 +285,13 @@ useSeo(
     <Container class="flex flex-col items-stretch gap-4 lg:flex-row lg:items-start lg:gap-6">
       <!-- Projects -->
       <div class="w-full min-w-0 mb-5 flex flex-col gap-2 lg:mb-0 lg:order-first">
-        <ProjectList screen-center :projects="projects" :loading="!projects" :reset-anchor="pageChangeScrollAnchor" @update:page="(newPage: number) => (page = newPage)" />
+        <ProjectList
+          screen-center
+          :projects="projects"
+          :loading="!projects"
+          :reset-anchor="pageChangeScrollAnchor"
+          @update:page="(newPage: number) => (page = newPage)"
+        />
       </div>
       <!-- Sidebar -->
       <aside class="order-first flex flex-col gap-3 lg:order-last lg:min-w-300px lg:max-w-300px">
@@ -302,7 +309,7 @@ useSeo(
               :aria-expanded="openFilterSections.platforms"
               @click="openFilterSections.platforms = !openFilterSections.platforms"
             >
-              {{ platform ? i18n.t("hangar.projectSearch.versions." + filters.platform) : i18n.t("hangar.projectSearch.platforms") }}
+              {{ i18n.t(platform ? "hangar.projectSearch.versions." + filters.platform : "hangar.projectSearch.platforms") }}
               <IconMdiChevronDown
                 class="ml-auto flex-shrink-0 text-gray-secondary transition-transform"
                 :class="{ '-rotate-90': !openFilterSections.platforms }"

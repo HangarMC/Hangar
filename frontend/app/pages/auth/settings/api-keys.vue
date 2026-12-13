@@ -39,8 +39,7 @@ function toggleAll() {
 const filteredProjects = computed(() => {
   const filter = projectFilter.value.trim().toLowerCase();
   const projects = scopableProjects.value ?? [];
-  if (!filter) return projects;
-  return projects.filter((p) => p.name.toLowerCase().includes(filter) || p.namespace.owner.toLowerCase().includes(filter));
+  return filter ? projects.filter((p) => p.name.toLowerCase().includes(filter) || p.namespace.owner.toLowerCase().includes(filter)) : projects;
 });
 
 function toggleProject(slug: string) {

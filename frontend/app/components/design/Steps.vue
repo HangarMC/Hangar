@@ -62,8 +62,7 @@ async function back() {
 }
 
 async function next() {
-  if (disableNext.value) return;
-  if (!(await v.value.$validate())) return;
+  if (disableNext.value || !(await v.value.$validate())) return;
 
   loading.value = true;
   try {

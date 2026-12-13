@@ -34,7 +34,7 @@ const headers = computed(
 );
 
 const page = ref(0);
-const sort = ref<string[]>(isStaff.value ? ["roles"] : ["-projectCount"]);
+const sort = ref<string[]>([isStaff.value ? "roles" : "-projectCount"]);
 const query = ref<string>();
 const debouncedQuery = refDebounced(query, 300);
 

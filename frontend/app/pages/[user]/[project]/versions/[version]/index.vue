@@ -45,10 +45,7 @@ const platformsWithDependencies = computed(() => {
 });
 
 function sortedDependencies(platform: Platform) {
-  if (props.version && props.version.pluginDependencies[platform]) {
-    return [...props.version.pluginDependencies[platform]].sort((a, b) => Number(b.required) - Number(a.required));
-  }
-  return [];
+  return props.version && props.version.pluginDependencies[platform] ? [...props.version.pluginDependencies[platform]].sort((a, b) => Number(b.required) - Number(a.required)) : [];
 }
 
 const supportsString = computed(() => {
@@ -256,7 +253,7 @@ async function restoreVersion() {
             <Button variant="outline" tone="neutral" size="sm" :to="route.path + '/reviews'">
               <IconMdiListStatus v-if="isReviewStateChecked || isUnderReview" />
               <IconMdiPlay v-else />
-              {{ isReviewStateChecked || isUnderReview ? i18n.t("version.page.reviewLogs") : i18n.t("version.page.reviewStart") }}
+              {{ i18n.t(isReviewStateChecked || isUnderReview ? "version.page.reviewLogs" : "version.page.reviewStart") }}
             </Button>
             <Button variant="outline" tone="neutral" size="sm" :to="route.path + '/scan'">
               <IconMdiAlertDecagram />

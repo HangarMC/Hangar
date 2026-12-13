@@ -110,10 +110,12 @@ async function globalPermsRequired(authStore: ReturnType<typeof useAuthStore>, t
     }
   });
   routePermLog("result", check);
-  if (check && (check.type !== PermissionType.Global || !check.result)) {
-    routePermLog("404?");
-    return useErrorRedirect(404, "Not found", { logErrorMessage: false });
+  if (!(check && (check.type !== PermissionType.Global || !check.result))) {
+    return;
   }
+
+  routePermLog("404?");
+  return useErrorRedirect(404, "Not found", { logErrorMessage: false });
 }
 
 function projectPermsRequired(authStore: ReturnType<typeof useAuthStore>, to: RouteLocationNormalized) {
@@ -131,11 +133,11 @@ function projectPermsRequired(authStore: ReturnType<typeof useAuthStore>, to: Ro
   }
 }
 
-function checkLogin(authStore: ReturnType<typeof useAuthStore>, to: RouteLocationNormalized, status: number, msg?: string) {
+function checkLogin(authStore: ReturnType<typeof useAuthStore>, to: RouteLocationNormalized, status: number) {
   if (authStore.authenticated) {
     return;
   }
 
   routePermLog("not logged in!");
-  return useErrorRedirect(status, msg || "Not logged in!", { logErrorMessage: false });
+  return useErrorRedirect(status, "Not logged in!", { logErrorMessage: false });
 }

@@ -182,7 +182,7 @@ function reviewUrl(entry: HangarReviewQueueEntry) {
           <div class="mb-3 h-12 w-12 flex items-center justify-center rounded-full background-card text-xl text-gray-secondary">
             <IconMdiCheckDecagramOutline />
           </div>
-          <p class="text-gray-secondary">{{ filtering ? i18n.t("versionApproval.noResults") : i18n.t("versionApproval.queueClear") }}</p>
+          <p class="text-gray-secondary">{{ i18n.t(filtering ? "versionApproval.noResults" : "versionApproval.queueClear") }}</p>
         </div>
       </Card>
 
@@ -263,7 +263,7 @@ function reviewUrl(entry: HangarReviewQueueEntry) {
           <div class="mb-3 h-12 w-12 flex items-center justify-center rounded-full background-card text-xl text-gray-secondary">
             <IconMdiEyeOutline />
           </div>
-          <p class="text-gray-secondary">{{ filtering ? i18n.t("versionApproval.noResults") : i18n.t("versionApproval.noneInReview") }}</p>
+          <p class="text-gray-secondary">{{ i18n.t(filtering ? "versionApproval.noResults" : "versionApproval.noneInReview") }}</p>
         </div>
       </Card>
     </div>

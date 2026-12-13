@@ -16,11 +16,7 @@ export function usePlatformName(platform: Platform | string): string | undefined
 
 export function usePlatformVersions(platform: Platform): PlatformVersion[] {
   const platformData = usePlatformData(platform);
-  if (!platformData) {
-    return [];
-  }
-
-  return platformData.platformVersions;
+  return platformData ? platformData.platformVersions : [];
 }
 
 export const useVisiblePlatforms = computed(() =>

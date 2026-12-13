@@ -1,6 +1,6 @@
 /**
- * @type {import("prettier").Options}
- */
+@type {import("prettier").Options}
+*/
 export default {
   tabWidth: 2,
   semi: true,

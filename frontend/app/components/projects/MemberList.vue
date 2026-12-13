@@ -52,8 +52,7 @@ const sortedMembers = computed(() =>
 
 const canEdit = computed<boolean>(() => hasPerms(NamedPermission.EditSubjectSettings));
 const canLeave = computed<boolean>(() => {
-  if (!authStore.user) return false;
-  return props.members.some((member) => member.user.id === authStore.user?.id && member.user.name !== props.author);
+  return authStore.user ? props.members.some((member) => member.user.id === authStore.user?.id && member.user.name !== props.author) : false;
 });
 
 const saving = ref<boolean>(false);

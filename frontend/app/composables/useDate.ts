@@ -1,7 +1,7 @@
 /**
- * Requires yyyy-MM-DD format
- * @param dateString
- */
+Requires yyyy-MM-DD format
+@param dateString
+*/
 export function fromISOString(dateString: string): Date {
   const ds = dateString.split("-").map((s) => Number.parseInt(s));
   return new Date(ds[0]!, ds[1]! - 1, ds[2]);

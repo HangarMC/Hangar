@@ -80,10 +80,7 @@ export const sameAs = withOverrideMessage(validators.sameAs);
 // custom
 export const pattern = withOverrideMessage((regex: string) =>
   helpers.withParams({ regex, type: "pattern" }, (value: string) => {
-    if (!helpers.req(value)) {
-      return { $valid: true };
-    }
-    return { $valid: new RegExp(regex).test(value) };
+    return { $valid: !helpers.req(value) || new RegExp(regex).test(value) };
   })
 );
 
@@ -96,10 +93,7 @@ export const maxFileSize = withOverrideMessage((maxSize: number) =>
 export const noDuplicated = withOverrideMessage((elements: any[] | (() => any[] | undefined) | undefined) =>
   helpers.withParams({ elements, type: "noDuplicated" }, () => {
     const els = typeof elements === "function" ? elements() : unref(elements);
-    if (!els) {
-      return { $valid: true };
-    }
-    return { $valid: new Set(els).size === els.length };
+    return { $valid: !els || new Set(els).size === els.length };
   })
 );
 

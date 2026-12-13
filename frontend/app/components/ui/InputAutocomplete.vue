@@ -39,17 +39,11 @@ const props = withDefaults(
 );
 
 function getValue(val: any) {
-  if (typeof props.itemValue === "function") {
-    return props.itemValue(val);
-  }
-  return val[props.itemValue] ?? (val as string);
+  return typeof props.itemValue === "function" ? props.itemValue(val) : val[props.itemValue] ?? (val as string);
 }
 
 function getText(val: any) {
-  if (typeof props.itemText === "function") {
-    return props.itemText(val);
-  }
-  return val[props.itemText] ?? (val as string);
+  return typeof props.itemText === "function" ? props.itemText(val) : val[props.itemText] ?? (val as string);
 }
 
 onMounted(() => {

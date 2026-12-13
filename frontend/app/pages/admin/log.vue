@@ -131,9 +131,9 @@ function dayLabel(day: string) {
   return i18n.d(fromISOString(day), "date");
 }
 
-type Entry = { key: string; item: HangarLoggedAction; link?: { to: string; text: string }; summary?: string; details: boolean };
 
 const groups = computed(() => {
+  type Entry = { key: string; item: HangarLoggedAction; link?: { to: string; text: string }; summary?: string; details: boolean };
   const result: { day: string; label: string; entries: Entry[] }[] = [];
   const items = actionLogs.value?.result || [];
   let index = 0;

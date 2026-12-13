@@ -15,7 +15,7 @@ const dependencies = ref<EditableDependency[]>([]);
 
 watch(
   () => props.pluginDependencies[props.platform],
-  (deps) => (dependencies.value = (deps ?? []).map((dep) => ({ ...dep, id: `dep-${nextId++}`, mode: dep.externalUrl ? "url" : "file" }))),
+  (deps = []) => (dependencies.value = deps.map((dep) => ({ ...dep, id: `dep-${nextId++}`, mode: dep.externalUrl ? "url" : "file" }))),
   { immediate: true }
 );
 

@@ -111,6 +111,7 @@ function markNotificationRead(notification: HangarNotification) {
   }
 
   notification.read = true;
+  // oxlint-disable-next-line no-unused-expressions
   unreadCount && unreadCount.value.notifications--;
   loadedUnreadNotifications.value--;
   useInternalApi(`notifications/${notification.id}`, "post").catch((err) => handleRequestError(err));

@@ -27,7 +27,7 @@ async function verifyCode() {
     await useInternalApi("auth/reset/verify", "POST", { email: email.value, code: code.value });
     codeVerified.value = true;
   } catch (err) {
-    codeError.value = isAxiosError(err) && err.response?.status === 400 ? ["Invalid code"] : ["Unknown error"];
+    codeError.value = [isAxiosError(err) && err.response?.status === 400 ? "Invalid code" : "Unknown error"];
   }
 }
 

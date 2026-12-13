@@ -1,9 +1,9 @@
 allowBuilds:
-  '@parcel/watcher': true
-  '@scarf/scarf': false
-  '@sentry/cli': true
-  '@sentry/node-cpu-profiler': true
-  '@tree-sitter-grammars/tree-sitter-yaml': true
+  "@parcel/watcher": true
+  "@scarf/scarf": false
+  "@sentry/cli": true
+  "@sentry/node-cpu-profiler": true
+  "@tree-sitter-grammars/tree-sitter-yaml": true
   core-js-pure: false
   esbuild: true
   pnpm: true

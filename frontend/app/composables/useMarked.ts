@@ -59,12 +59,12 @@ const renderer = {
     if (youtubeMatch && youtubeMatch[1]?.length === 11) {
       let res = '<iframe src="https://www.youtube.com/embed/' + youtubeMatch[1] + '"';
 
-      if (!height && !width) {
-        res += ' height="315" width="560"';
-      } else {
+      if (height || width) {
         if (height) res += ' height="' + height + '" absolute top-0 left-0 w-full h-full max-w-full max-h-full';
         if (width) res += ' width="' + width + '"';
         if (title) res += ' title="' + title + '"';
+      } else {
+        res += ' height="315" width="560"';
       }
 
       res += ">" + text + "</iframe>";
@@ -83,12 +83,12 @@ const renderer = {
     return `<a href="${linkout(href)}"` + (title ? ` title="${title}">` : ">") + this.parser?.parseInline(tokens) + "</a>";
   },
 } satisfies Partial<Renderer>;
-/* eslint-disable unicorn/no-top-level-side-effects */
+ 
 marked.use({ hooks, renderer });
 marked.use(markedExtendedTables());
 marked.use(markedLinkifyIt());
 marked.use(markedAlert());
-/* eslint-enable unicorn/no-top-level-side-effects */
+ 
 
 export function parseMarkdown(text?: string | null) {
   if (!text) return {};

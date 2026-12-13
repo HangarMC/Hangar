@@ -137,8 +137,7 @@ const topDownloads = computed(() => topProjects.value[0]?.downloads || 0);
 
 // a zero bar stays empty; anything non-zero keeps a 1% sliver so it never disappears
 function barWidth(value: number, max: number) {
-  if (value <= 0 || max <= 0) return 0;
-  return Math.max((value / max) * 100, 1);
+  return value <= 0 || max <= 0 ? 0 : Math.max((value / max) * 100, 1);
 }
 
 type SeriesKey = MetricKey | "flagsOpened" | "flagsClosed";
@@ -196,8 +195,8 @@ function hasValues(data: ChartData<"line", number[], string>) {
   return data.datasets.some((dataset) => dataset.data.some((value) => value > 0));
 }
 
-function formatNumber(value?: number) {
-  return (value ?? 0).toLocaleString("en-US");
+function formatNumber(value: number = 0) {
+  return value.toLocaleString("en-US");
 }
 
 function formatChange(change: number) {

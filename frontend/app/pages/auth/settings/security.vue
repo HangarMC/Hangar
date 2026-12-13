@@ -345,7 +345,7 @@ function closeUnlinkModal() {
           <div class="min-w-0">
             <div class="font-semibold">{{ t("auth.settings.security.authApp.name") }}</div>
             <div class="text-sm text-gray-secondary">
-              {{ settings?.hasTotp ? t("auth.settings.security.twoFactor.configured") : t("auth.settings.security.twoFactor.notConfigured") }}
+              {{ t(settings?.hasTotp ? "auth.settings.security.twoFactor.configured" : "auth.settings.security.twoFactor.notConfigured") }}
             </div>
           </div>
           <div class="ml-auto flex shrink-0 items-center gap-3 lt-sm:w-full lt-sm:justify-end">
@@ -438,7 +438,7 @@ function closeUnlinkModal() {
             <div class="font-semibold">{{ t("auth.settings.security.backupCodes.name") }}</div>
             <div class="text-sm text-gray-secondary">
               {{
-                settings?.hasBackupCodes ? t("auth.settings.security.twoFactor.backupCodesReady") : t("auth.settings.security.twoFactor.backupCodesUnavailable")
+                t(settings?.hasBackupCodes ? "auth.settings.security.twoFactor.backupCodesReady" : "auth.settings.security.twoFactor.backupCodesUnavailable")
               }}
             </div>
           </div>
@@ -450,7 +450,7 @@ function closeUnlinkModal() {
               {{ t("auth.settings.security.twoFactor.off") }}
             </span>
             <Button variant="outline" tone="neutral" :disabled="loading || !settings?.hasBackupCodes" @click="toggleBackupCodes">
-              {{ showCodes ? t("auth.settings.security.twoFactor.hide") : t("auth.settings.security.twoFactor.view") }}
+              {{ t(showCodes ? "auth.settings.security.twoFactor.hide" : "auth.settings.security.twoFactor.view") }}
             </Button>
           </div>
         </div>
@@ -536,7 +536,7 @@ function closeUnlinkModal() {
               "
               @click="account.credential ? unlinkOAuth(account.id, account.credential.id) : setupOAuth(account.id)"
             >
-              {{ account.credential ? t("auth.settings.security.connectedAccounts.disconnect") : t("auth.settings.security.connectedAccounts.connect") }}
+              {{ t(account.credential ? "auth.settings.security.connectedAccounts.disconnect" : "auth.settings.security.connectedAccounts.connect") }}
             </Button>
           </div>
         </div>

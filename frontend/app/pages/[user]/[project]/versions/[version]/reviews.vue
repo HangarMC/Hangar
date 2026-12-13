@@ -52,10 +52,7 @@ const currentReviewLastAction = computed<ReviewAction>(() => {
 });
 
 const filteredReviews = computed<HangarReview[] | undefined>(() => {
-  if (hideClosed.value) {
-    return reviews.value?.filter((r) => !r.endedAt);
-  }
-  return reviews.value;
+  return hideClosed.value ? reviews.value?.filter((r) => !r.endedAt) : reviews.value;
 });
 
 const isReviewStateChecked = computed<boolean>(() => {
@@ -97,8 +94,7 @@ function externalHost(url: string): string {
 }
 
 function isExpanded(review: HangarReview): boolean {
-  if (review.userId in expanded.value) return expanded.value[review.userId]!;
-  return currentUserReview.value === review;
+  return review.userId in expanded.value ? expanded.value[review.userId]! : currentUserReview.value === review;
 }
 
 function toggleExpanded(review: HangarReview) {
@@ -558,7 +554,7 @@ useSeo(computed(() => ({ title: "Reviews | " + props.project?.name, route, descr
         <div class="mb-3 h-12 w-12 flex items-center justify-center rounded-full background-card text-xl text-gray-secondary">
           <IconMdiEyeOutline />
         </div>
-        <p class="text-gray-secondary">{{ reviews?.length ? t("reviews.hiddenByFilter") : t("reviews.notUnderReview") }}</p>
+        <p class="text-gray-secondary">{{ t(reviews?.length ? "reviews.hiddenByFilter" : "reviews.notUnderReview") }}</p>
       </div>
     </Card>
   </div>

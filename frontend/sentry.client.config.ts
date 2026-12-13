@@ -13,6 +13,7 @@ function init() {
   Sentry.init({
     dsn: sentry.dsn,
     environment: sentry.environment,
+    // oxlint-disable-next-line import/namespace
     integrations: [Sentry.browserTracingIntegration({ router }), Sentry.piniaIntegration(usePinia(), {})],
 
     tracePropagationTargets: sentry.tracePropagationTargets,

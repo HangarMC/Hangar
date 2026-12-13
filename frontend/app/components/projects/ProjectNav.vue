@@ -9,8 +9,7 @@ const i18n = useI18n();
 const route = useRoute();
 
 const slug = computed(() => {
-  if (props.project) return props.project.namespace.owner + "/" + props.project.name;
-  return "unknown/unknown";
+  return props.project ? props.project.namespace.owner + "/" + props.project.name : "unknown/unknown";
 });
 
 function childRoute(route = ""): string {

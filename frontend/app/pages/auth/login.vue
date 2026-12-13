@@ -47,7 +47,7 @@ const dialogInfo = computed(() => {
   if (supportedMethods.value.length > 0) {
     return i18n.t("auth.login.twoFactor.info");
   }
-  // eslint-disable-next-line unicorn/no-useless-undefined
+   
   return undefined;
 });
 

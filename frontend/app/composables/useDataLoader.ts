@@ -2,7 +2,6 @@ import type { RouteLocationNormalized } from "vue-router";
 import type { HangarOrganization, HangarProject, Version, User, ProjectPageTable, GlobalData } from "#shared/types/backend";
 import * as Sentry from "@sentry/nuxt";
 
-type routeParams = "user" | "project" | "version" | "page";
 type DataLoaderTypes = {
   user: User;
   project: HangarProject;
@@ -19,6 +18,7 @@ function paramKey(param: unknown): string | undefined {
 
 // TODO check every handling of the reject stuff (for both composables)
 export function useDataLoader<K extends keyof DataLoaderTypes>(key: K) {
+  type routeParams = "user" | "project" | "version" | "page";
   const data = useState<DataLoaderTypes[K] | undefined>(key);
   const loadedParam = useState<string | undefined>(`dataLoader:${key}:param`);
   const requestId = useState<number>(`dataLoader:${key}:request`, () => 0);
@@ -51,6 +51,7 @@ export function useDataLoader<K extends keyof DataLoaderTypes>(key: K) {
         data.value = undefined;
         const currentRequestId = ++requestId.value;
         promises.push(
+          // oxlint-disable-next-line no-async-promise-executor
           new Promise<void>(async (resolve, reject) => {
             dataLoaderLog("load loading", key, newParam);
             const result = await loader(newParam!).catch((err) => {
@@ -134,6 +135,7 @@ export function useData<T, P extends Record<string, unknown> | string>(
     return Sentry.startSpan(
       { op: "hangar.data", name: key(params) },
       () =>
+        // oxlint-disable-next-line no-async-promise-executor
         new Promise<void>(async (resolve, reject) => {
           dataLoaderLog("load", key(params));
           try {

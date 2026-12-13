@@ -343,9 +343,9 @@ useSeo(
           @click="scanArtifact(section)"
         >
           <IconMdiRadar />
-          {{ section.scan ? t("scan.rescan") : t("scan.scanNow") }}
+          {{ t(section.scan ? "scan.rescan" : "scan.scanNow") }}
         </Button>
-        <Button size="sm" v-if="section.scan" @click="markAllSafe(section.scan)">{{ t("scan.markAllSafe") }}</Button>
+        <Button v-if="section.scan" size="sm" @click="markAllSafe(section.scan)">{{ t("scan.markAllSafe") }}</Button>
       </div>
 
       <div v-if="section.externalUrl" class="flex flex-col items-center px-4 py-10 text-center">

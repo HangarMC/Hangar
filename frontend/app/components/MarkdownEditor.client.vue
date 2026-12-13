@@ -128,7 +128,7 @@ async function startEditing() {
       if (typeof html.includes === "function" && html.includes("<code")) {
         usePrismStore().handlePrism();
       }
-      // eslint-disable-next-line unicorn/no-null
+       
       return null;
     },
     renderingConfig: {

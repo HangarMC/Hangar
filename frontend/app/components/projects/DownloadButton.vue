@@ -32,8 +32,7 @@ function downloadLink(platform: string | undefined, version: Version | PinnedVer
 }
 
 function isExternal(platform: string | undefined, version: Version | PinnedVersion | undefined): boolean {
-  if (!version || !platform) return false;
-  return !!version.downloads[platform]?.externalUrl;
+  return !!(version && platform && version.downloads[platform]?.externalUrl);
 }
 
 const singlePlatform = computed<Platform | undefined>(() => {
@@ -51,10 +50,7 @@ const singlePlatform = computed<Platform | undefined>(() => {
   return props.platform;
 });
 const singleVersion = computed<Version | undefined>(() => {
-  if (!props.version && props.project?.mainChannelVersions && singlePlatform.value) {
-    return props.project.mainChannelVersions[singlePlatform.value];
-  }
-  return props.version;
+  return !props.version && props.project?.mainChannelVersions && singlePlatform.value ? props.project.mainChannelVersions[singlePlatform.value] : props.version;
 });
 
 const platformDownloadLink = computed(() => downloadLink(singlePlatform.value, singleVersion.value));
@@ -151,7 +147,7 @@ function downloadDetails(versionRange?: string[], sizeBytes?: number): string {
         <div class="inline-flex items-center gap-1.5">
           <IconMdiDownloadOutline class="download-icon" />
           <span v-if="!small">
-            {{ !!singleVersion.downloads[singlePlatform]?.externalUrl ? i18n.t("version.page.downloadExternal") : i18n.t("version.page.download") }}
+            {{ i18n.t(!!singleVersion.downloads[singlePlatform]?.externalUrl ? "version.page.downloadExternal" : "version.page.download") }}
           </span>
         </div>
         <div v-if="showSinglePlatform" class="inline-flex items-center gap-1 font-normal text-0.75rem">
