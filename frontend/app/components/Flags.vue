@@ -58,7 +58,7 @@ const headerTitle = computed(() => {
   }
   return i18n.t(props.resolved ? "flagReview.resolved" : "flagReview.unresolved");
 });
-const emptyText = computed(() => (i18n.t(isReadonly.value ? "flags.noFlags" : "flagReview.noFlags")));
+const emptyText = computed(() => i18n.t(isReadonly.value ? "flags.noFlags" : "flagReview.noFlags"));
 
 function visibilityName(visibility: Visibility) {
   const data = useBackendData.visibilities.find((v) => v.name === visibility);

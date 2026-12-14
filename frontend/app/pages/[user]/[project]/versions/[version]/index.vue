@@ -45,7 +45,9 @@ const platformsWithDependencies = computed(() => {
 });
 
 function sortedDependencies(platform: Platform) {
-  return props.version && props.version.pluginDependencies[platform] ? [...props.version.pluginDependencies[platform]].sort((a, b) => Number(b.required) - Number(a.required)) : [];
+  return props.version && props.version.pluginDependencies[platform]
+    ? [...props.version.pluginDependencies[platform]].sort((a, b) => Number(b.required) - Number(a.required))
+    : [];
 }
 
 const supportsString = computed(() => {

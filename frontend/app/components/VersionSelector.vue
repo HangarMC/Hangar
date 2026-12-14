@@ -56,7 +56,9 @@ const filter = ref("");
 const showFilter = computed(() => props.toolbar && props.versions.length > 8);
 const filtered = computed(() => {
   const query = filter.value.trim().toLowerCase();
-  return query ? props.versions.filter((v) => v.version.toLowerCase().includes(query) || v.subVersions?.some((s) => s.toLowerCase().includes(query))) : props.versions;
+  return query
+    ? props.versions.filter((v) => v.version.toLowerCase().includes(query) || v.subVersions?.some((s) => s.toLowerCase().includes(query)))
+    : props.versions;
 });
 
 const pickedCount = computed(() => props.versions.reduce((sum, v) => sum + selectedCount(v), 0));

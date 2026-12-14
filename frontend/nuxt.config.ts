@@ -43,7 +43,7 @@ export default defineNuxtConfig({
         dsn: "",
         environment: "",
         tracePropagationTargets: [
-          "http://localhost:3333",
+          "https://localhost:3333",
           "https://hangar.papermc.dev",
           "https://hangar.papermc.io",
           "http://hangar-backend:8080",

@@ -7,7 +7,7 @@ import { expect } from "chai";
 const { I } = inject();
 
 export default class Util {
-    url = process.env.BROWSERSTACK_LOCAL === "true" ? "http://localhost:3333" : "https://hangar.papermc.dev";
+    url = process.env.BROWSERSTACK_LOCAL === "true" ? "https://localhost:3333" : "https://hangar.papermc.dev";
     jwt?: string = null;
 
     public openHangarPage(path: string) {

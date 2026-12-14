@@ -18,14 +18,8 @@ function init() {
 
     integrations: typeof Bun === "undefined" ? [] : [bunServerIntegration(), bunHttpServerIntegration()],
 
-    tracesSampleRate: Number(sentry.tracesSampleRate) || 1,
-    tracePropagationTargets: [
-      "http://localhost:3333",
-      "https://hangar.papermc.dev",
-      "https://hangar.papermc.io",
-      "http://hangar-backend:8080",
-      "http://localhost:8080",
-    ],
+    tracePropagationTargets: sentry.tracePropagationTargets,
+    tracesSampleRate: sentry.tracesSampleRate,
 
     debug: sentry.debug,
   });

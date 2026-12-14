@@ -20,9 +20,9 @@ class SitemapControllerTest extends ControllerTest {
         this.mockMvc.perform(get("/sitemap.xml"))
             .andExpect(status().is(200))
             .andExpect(content().contentType("application/xml;charset=UTF-8"))
-            .andExpect(xpath("//loc[contains(text(), 'http://localhost:3333/global-sitemap.xml')]").exists())
-            .andExpect(xpath("//loc[contains(text(), 'http://localhost:3333/TestAdmin/sitemap.xml')]").exists())
-            .andExpect(xpath("//loc[contains(text(), 'http://localhost:3333/PaperMC/sitemap.xml')]").exists());
+            .andExpect(xpath("//loc[contains(text(), 'https://localhost:3333/global-sitemap.xml')]").exists())
+            .andExpect(xpath("//loc[contains(text(), 'https://localhost:3333/TestAdmin/sitemap.xml')]").exists())
+            .andExpect(xpath("//loc[contains(text(), 'https://localhost:3333/PaperMC/sitemap.xml')]").exists());
     }
 
     @Test
@@ -32,12 +32,12 @@ class SitemapControllerTest extends ControllerTest {
             .andExpect(status().is(200))
             .andExpect(content().contentType("application/xml;charset=UTF-8"))
             // global
-            .andExpect(xpath("//loc[contains(text(), 'http://localhost:3333/')]").exists())
-            .andExpect(xpath("//loc[contains(text(), 'http://localhost:3333/authors')]").exists())
+            .andExpect(xpath("//loc[contains(text(), 'https://localhost:3333/')]").exists())
+            .andExpect(xpath("//loc[contains(text(), 'https://localhost:3333/authors')]").exists())
             // user
-            .andExpect(xpath("//loc[contains(text(), 'http://localhost:3333/PaperMC/TestProject')]").exists())
-            .andExpect(xpath("//loc[contains(text(), 'http://localhost:3333/PaperMC/TestProject/pages/testparentpage/testchild')]").exists())
-            .andExpect(xpath("//loc[contains(text(), 'http://localhost:3333/PaperMC/TestProject/versions/1.0')]").exists());
+            .andExpect(xpath("//loc[contains(text(), 'https://localhost:3333/PaperMC/TestProject')]").exists())
+            .andExpect(xpath("//loc[contains(text(), 'https://localhost:3333/PaperMC/TestProject/pages/testparentpage/testchild')]").exists())
+            .andExpect(xpath("//loc[contains(text(), 'https://localhost:3333/PaperMC/TestProject/versions/1.0')]").exists());
     }
 
     @Test
@@ -45,8 +45,8 @@ class SitemapControllerTest extends ControllerTest {
         this.mockMvc.perform(get("/global-sitemap.xml"))
             .andExpect(status().is(200))
             .andExpect(content().contentType("application/xml;charset=UTF-8"))
-            .andExpect(xpath("//loc[contains(text(), 'http://localhost:3333/')]").exists())
-            .andExpect(xpath("//loc[contains(text(), 'http://localhost:3333/authors')]").exists());
+            .andExpect(xpath("//loc[contains(text(), 'https://localhost:3333/')]").exists())
+            .andExpect(xpath("//loc[contains(text(), 'https://localhost:3333/authors')]").exists());
     }
 
     @Test
@@ -54,9 +54,9 @@ class SitemapControllerTest extends ControllerTest {
         this.mockMvc.perform(get("/" + TestData.ORG.getName() + "/sitemap.xml"))
             .andExpect(status().is(200))
             .andExpect(content().contentType("application/xml;charset=UTF-8"))
-            .andExpect(xpath("//loc[contains(text(), 'http://localhost:3333/PaperMC/TestProject')]").exists())
-            .andExpect(xpath("//loc[contains(text(), 'http://localhost:3333/PaperMC/TestProject/pages/testparentpage/testchild')]").exists())
-            .andExpect(xpath("//loc[contains(text(), 'http://localhost:3333/PaperMC/TestProject/versions/1.0')]").exists());
+            .andExpect(xpath("//loc[contains(text(), 'https://localhost:3333/PaperMC/TestProject')]").exists())
+            .andExpect(xpath("//loc[contains(text(), 'https://localhost:3333/PaperMC/TestProject/pages/testparentpage/testchild')]").exists())
+            .andExpect(xpath("//loc[contains(text(), 'https://localhost:3333/PaperMC/TestProject/versions/1.0')]").exists());
     }
 
     @Test

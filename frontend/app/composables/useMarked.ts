@@ -83,12 +83,11 @@ const renderer = {
     return `<a href="${linkout(href)}"` + (title ? ` title="${title}">` : ">") + this.parser?.parseInline(tokens) + "</a>";
   },
 } satisfies Partial<Renderer>;
- 
+
 marked.use({ hooks, renderer });
 marked.use(markedExtendedTables());
 marked.use(markedLinkifyIt());
 marked.use(markedAlert());
- 
 
 export function parseMarkdown(text?: string | null) {
   if (!text) return {};

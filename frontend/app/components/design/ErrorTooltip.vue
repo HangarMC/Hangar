@@ -8,7 +8,6 @@ const props = defineProps<{
 
 const formattedError = computed<string | Ref<string> | undefined>(() => {
   if (!props.errorMessages || props.errorMessages.length === 0) {
-     
     return undefined;
   }
   return isErrorObject(props.errorMessages[0]) ? props.errorMessages[0].$message : props.errorMessages[0];

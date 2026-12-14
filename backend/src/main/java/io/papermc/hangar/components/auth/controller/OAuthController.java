@@ -131,7 +131,7 @@ public class OAuthController extends HangarComponent {
             returnUrl = "/";
         }
         if (this.config.dev() && !returnUrl.startsWith("http")) {
-            returnUrl = "http://localhost:3333" + returnUrl;
+            returnUrl = "https://localhost:3333" + returnUrl;
         }
         this.response.sendRedirect(returnUrl);
     }
