@@ -1,19 +1,24 @@
 import * as Sentry from "@sentry/nuxt";
-import { bunServerIntegration } from "@sentry/bun";
+import { bunHttpServerIntegration, bunServerIntegration } from "@sentry/bun";
+import { sentryDataCollection } from "./shared/sentry-data-collection";
 
 function init() {
-  if (!process.env.NUXT_PUBLIC_SENTRY_DSN) {
+  const {
+    public: { sentry },
+  } = useRuntimeConfig();
+  if (!sentry.dsn) {
     console.warn("Sentry DSN not set, skipping Sentry initialization");
     return;
   }
 
   Sentry.init({
-    dsn: process.env.NUXT_PUBLIC_SENTRY_DSN,
-    environment: process.env.NUXT_PUBLIC_SENTRY_ENVIRONMENT || "local",
+    dsn: sentry.dsn,
+    environment: sentry.environment || "local",
+    dataCollection: sentryDataCollection,
 
-    integrations: typeof Bun === "undefined" ? [] : [bunServerIntegration()],
+    integrations: typeof Bun === "undefined" ? [] : [bunServerIntegration(), bunHttpServerIntegration()],
 
-    tracesSampleRate: Number(process.env.NUXT_PUBLIC_SENTRY_TRACES_SAMPLE_RATE) || 1,
+    tracesSampleRate: Number(sentry.tracesSampleRate) || 1,
     tracePropagationTargets: [
       "http://localhost:3333",
       "https://hangar.papermc.dev",
@@ -22,7 +27,7 @@ function init() {
       "http://localhost:8080",
     ],
 
-    debug: process.env.NUXT_PUBLIC_SENTRY_DEBUG === "true",
+    debug: sentry.debug,
   });
 }
 

@@ -1,4 +1,5 @@
 import * as Sentry from "@sentry/nuxt";
+import { sentryDataCollection } from "./shared/sentry-data-collection";
 
 function init() {
   const router = useRouter();
@@ -13,8 +14,15 @@ function init() {
   Sentry.init({
     dsn: sentry.dsn,
     environment: sentry.environment,
-    // oxlint-disable-next-line import/namespace
-    integrations: [Sentry.browserTracingIntegration({ router }), Sentry.piniaIntegration(usePinia(), {})],
+    dataCollection: sentryDataCollection,
+    integrations: [
+      // oxlint-disable-next-line import/namespace
+      Sentry.browserTracingIntegration({ router }),
+      // oxlint-disable-next-line import/namespace
+      Sentry.userTimingIntegration(),
+      // oxlint-disable-next-line import/namespace
+      Sentry.piniaIntegration(usePinia(), {}),
+    ],
 
     tracePropagationTargets: sentry.tracePropagationTargets,
     tracesSampleRate: sentry.tracesSampleRate,
