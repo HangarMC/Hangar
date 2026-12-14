@@ -7,7 +7,7 @@ description: Hangar's Nuxt/Vue design system and frontend conventions — which 
 
 Nuxt 4 / Vue 3.5 / TypeScript / UnoCSS / Pinia, SSR-first. Components and composables are **auto-imported** — no import statements for anything in `app/components/` or `app/composables/`.
 
-Dev server, if not already running: `pnpm dev` (needs a local backend) or `pnpm devStaging` (proxies staging) → http://localhost:3333, hot reloads.
+Dev server, if not already running: `pnpm dev` (needs a local backend) or `pnpm devStaging` (proxies staging) → https://localhost:3333, hot reloads.
 
 ## Use the existing component
 
