@@ -3,6 +3,19 @@ import type { Notification } from "~/store/notification";
 
 const notificationStore = useNotificationStore();
 const { t } = useI18n();
+const toastStack = useTemplateRef("toastStack");
+
+watch(
+  () => notificationStore.activeDialog,
+  async (dialog) => {
+    await nextTick();
+    const stack = toastStack.value;
+    if (!dialog || dialog !== notificationStore.activeDialog || !stack) return;
+    if (stack.matches(":popover-open")) stack.hidePopover();
+    stack.showPopover();
+  },
+  { flush: "post" }
+);
 
 // handle global notifications
 const clearedGlobalNotifications = useLocalStorage<string[]>("clearedGlobalNotifications", []);
@@ -87,60 +100,64 @@ const severityStyles: Record<Severity, { surface: string; puck: string; bar: str
 </script>
 
 <template>
-  <div
-    class="toast-stack fixed z-60 bottom-4 left-4 right-4 sm:left-auto sm:right-10 sm:bottom-15 flex flex-col items-end gap-3 pointer-events-none max-h-[calc(100vh-2rem)]"
-  >
-    <TransitionGroup name="toast" tag="div" class="flex flex-col items-end gap-3 w-full" data-allow-mismatch="children">
-      <div
-        v-for="notification in notificationStore.notifications"
-        :key="keyOf(notification)"
-        class="toast-move w-full sm:w-96 max-w-full rounded-lg border pointer-events-auto shadow-lg overflow-hidden text-left"
-        :class="severityStyles[severityOf(notification)].surface"
-        :role="severityOf(notification) === 'error' ? 'alert' : 'status'"
-        :aria-live="severityOf(notification) === 'error' ? 'assertive' : 'polite'"
-        @mouseenter="pauseNotification(notification, true)"
-        @mouseleave="pauseNotification(notification, false)"
-      >
-        <div class="flex items-start gap-3 p-3">
-          <span class="flex-none flex items-center justify-center w-8 h-8 rounded-full" :class="severityStyles[severityOf(notification)].puck">
-            <IconMdiCheckCircle v-if="severityOf(notification) === 'success'" class="text-lg" />
-            <IconMdiAlertCircle v-else-if="severityOf(notification) === 'error'" class="text-lg" />
-            <IconMdiAlert v-else-if="severityOf(notification) === 'warning'" class="text-lg" />
-            <IconMdiInformation v-else class="text-lg" />
-          </span>
-          <!-- eslint-disable vue/no-v-html -->
-          <div
-            class="flex-1 min-w-0 pt-1 text-sm leading-snug break-words whitespace-pre-line text-gray-900 dark:text-gray-100"
-            v-html="useDomPurify(notification.message)"
-          />
-          <!-- eslint-enable vue/no-v-html -->
-          <Button
-            v-if="notification.clearable"
-            variant="ghost"
-            tone="neutral"
-            size="sm"
-            icon-only
-            :aria-label="t('general.close')"
-            class="flex-none -mr-1.5 -mt-1"
-            @click="clearNotification(notification)"
-          >
-            <IconMdiClose />
-          </Button>
+  <Teleport :to="notificationStore.activeDialog ?? 'body'" :disabled="!notificationStore.activeDialog">
+    <div
+      ref="toastStack"
+      :popover="notificationStore.activeDialog ? 'manual' : undefined"
+      class="toast-stack fixed z-60 bottom-4 left-4 right-4 sm:left-auto sm:right-10 sm:bottom-15 flex flex-col items-end gap-3 pointer-events-none max-h-[calc(100vh-2rem)]"
+    >
+      <TransitionGroup name="toast" tag="div" class="flex flex-col items-end gap-3 w-full" data-allow-mismatch="children">
+        <div
+          v-for="notification in notificationStore.notifications"
+          :key="keyOf(notification)"
+          class="toast-move w-full sm:w-96 max-w-full rounded-lg border pointer-events-auto shadow-lg overflow-hidden text-left"
+          :class="severityStyles[severityOf(notification)].surface"
+          :role="severityOf(notification) === 'error' ? 'alert' : 'status'"
+          :aria-live="severityOf(notification) === 'error' ? 'assertive' : 'polite'"
+          @mouseenter="pauseNotification(notification, true)"
+          @mouseleave="pauseNotification(notification, false)"
+        >
+          <div class="flex items-start gap-3 p-3">
+            <span class="flex-none flex items-center justify-center w-8 h-8 rounded-full" :class="severityStyles[severityOf(notification)].puck">
+              <IconMdiCheckCircle v-if="severityOf(notification) === 'success'" class="text-lg" />
+              <IconMdiAlertCircle v-else-if="severityOf(notification) === 'error'" class="text-lg" />
+              <IconMdiAlert v-else-if="severityOf(notification) === 'warning'" class="text-lg" />
+              <IconMdiInformation v-else class="text-lg" />
+            </span>
+            <!-- eslint-disable vue/no-v-html -->
+            <div
+              class="flex-1 min-w-0 pt-1 text-sm leading-snug break-words whitespace-pre-line text-gray-900 dark:text-gray-100"
+              v-html="useDomPurify(notification.message)"
+            />
+            <!-- eslint-enable vue/no-v-html -->
+            <Button
+              v-if="notification.clearable"
+              variant="ghost"
+              tone="neutral"
+              size="sm"
+              icon-only
+              :aria-label="t('general.close')"
+              class="flex-none -mr-1.5 -mt-1"
+              @click="clearNotification(notification)"
+            >
+              <IconMdiClose />
+            </Button>
+          </div>
+          <div v-if="notification.timeout !== -1" class="h-1 bg-black/5 dark:bg-white/10">
+            <div
+              class="h-full progress"
+              :class="severityStyles[severityOf(notification)].bar"
+              :style="{
+                'animation-duration': notification.timeout + 'ms',
+                'animation-play-state': notification.paused ? 'paused' : 'running',
+              }"
+              @animationend="clearNotification(notification)"
+            />
+          </div>
         </div>
-        <div v-if="notification.timeout !== -1" class="h-1 bg-black/5 dark:bg-white/10">
-          <div
-            class="h-full progress"
-            :class="severityStyles[severityOf(notification)].bar"
-            :style="{
-              'animation-duration': notification.timeout + 'ms',
-              'animation-play-state': notification.paused ? 'paused' : 'running',
-            }"
-            @animationend="clearNotification(notification)"
-          />
-        </div>
-      </div>
-    </TransitionGroup>
-  </div>
+      </TransitionGroup>
+    </div>
+  </Teleport>
 </template>
 
 <style lang="scss" scoped>
@@ -148,6 +165,16 @@ const severityStyles: Record<Severity, { surface: string; puck: string; bar: str
 .toast-stack {
   overflow: clip;
   overflow-clip-margin: 24px;
+}
+
+.toast-stack:popover-open {
+  top: auto;
+  margin: 0;
+  border: 0;
+  padding: 0;
+  max-width: none;
+  background: transparent;
+  color: inherit;
 }
 
 .progress {

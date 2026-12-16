@@ -12,6 +12,16 @@ const defaultTimeout = 3500;
 const errorTimeout = 6000;
 export const useNotificationStore = defineStore("notification", () => {
   const notifications = ref<Set<Notification>>(new Set<Notification>());
+  const dialogs = shallowRef<HTMLDialogElement[]>([]);
+  const activeDialog = computed(() => dialogs.value.at(-1));
+
+  function openDialog(dialog: HTMLDialogElement) {
+    dialogs.value = [...dialogs.value.filter((openDialog) => openDialog !== dialog), dialog];
+  }
+
+  function closeDialog(dialog: HTMLDialogElement) {
+    dialogs.value = dialogs.value.filter((openDialog) => openDialog !== dialog);
+  }
 
   async function show(notification: Notification) {
     notifications.value.add(notification);
@@ -47,5 +57,5 @@ export const useNotificationStore = defineStore("notification", () => {
     notification.paused = paused;
   }
 
-  return { notifications, show, remove, success, error, fromError, warn, pause };
+  return { notifications, activeDialog, openDialog, closeDialog, show, remove, success, error, fromError, warn, pause };
 });

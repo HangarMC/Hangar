@@ -1,5 +1,6 @@
 <script lang="ts" setup>
 const i18n = useI18n();
+const notificationStore = useNotificationStore();
 
 const props = withDefaults(
   defineProps<{
@@ -16,12 +17,16 @@ const dialog = useTemplateRef("dialog");
 
 function open() {
   isOpen.value = true;
-  dialog.value?.showModal();
+  if (!dialog.value || dialog.value.open) return;
+  dialog.value.showModal();
+  notificationStore.openDialog(dialog.value);
 }
 
 function close() {
   isOpen.value = false;
-  dialog.value?.close();
+  if (!dialog.value) return;
+  notificationStore.closeDialog(dialog.value);
+  if (dialog.value.open) dialog.value.close();
 }
 
 const emit = defineEmits<{
@@ -33,14 +38,20 @@ watch(isOpen, (newVal) => {
   if (newVal) {
     if (!dialog.value?.open) {
       dialog.value?.showModal();
+      if (dialog.value) notificationStore.openDialog(dialog.value);
     }
     emit("open");
   } else {
     if (dialog.value?.open) {
       dialog.value?.close();
     }
+    if (dialog.value) notificationStore.closeDialog(dialog.value);
     emit("close");
   }
+});
+
+onBeforeUnmount(() => {
+  if (dialog.value) notificationStore.closeDialog(dialog.value);
 });
 
 defineExpose({
