@@ -6,7 +6,9 @@
       <script value="dev" />
     </scripts>
     <node-interpreter value="project" />
-    <envs />
+    <envs>
+      <env name="NODE_USE_SYSTEM_CA" value="1" />
+    </envs>
     <method v="2" />
   </configuration>
 </component>

@@ -51,8 +51,8 @@ To get the project running locally, you need to follow a few steps:
 2. Start the frontend.  
    **Using IntelliJ**: Run the `frontend without backend` run config (or click the green arrow in the gutter on this line)  
    **Manually**: Move to the frontend directory: `cd frontend` then run `pnpm run devStaging`.
-3. After that, open http://localhost:3333, and if all went well, Hangar should be up and running.
-4. You can open http://localhost:3333/onboarding and create an admin account, or once you logged in, generate fake data.
+3. After that, open https://localhost:3333, and if all went well, Hangar should be up and running.
+4. You can open https://localhost:3333/onboarding and create an admin account, or once you logged in, generate fake data.
 
 #### Frontend and Backend
 
@@ -69,13 +69,13 @@ To get the project running locally, you need to follow a few steps:
 4. Start the frontend.  
    **Using Intellij**: Run the `frontend` run config (or click the green arrow in the gutter on this line)  
    **Manually**: Move to the frontend directory: `cd frontend` then run `pnpm run dev`.
-5. After that, open http://localhost:3333, and if all went well, Hangar should be up and running.
-6. You can open http://localhost:3333/onboarding and create an admin account, or once you logged in, generate fake data.
+5. After that, open https://localhost:3333, and if all went well, Hangar should be up and running.
+6. You can open https://localhost:3333/onboarding and create an admin account, or once you logged in, generate fake data.
 
 ### Notes
 
 * The Spring Boot configuration file that is used by this environment is located at `backend/src/main/resources/application.yml`.
-* You can view the emails hangar sends on http://localhost:4436/
+* You can view the emails hangar sends on https://localhost:4436/
 * On staging/prod Hangar uses object storage, if you want to test that you can install rustfs (provided in the docker dev.yml) and change the storage type to `object` in the `application.yml`
 
 ## Deployment
