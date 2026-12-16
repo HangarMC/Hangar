@@ -140,6 +140,9 @@ public class ProjectFactory extends HangarComponent {
 
     @Transactional
     public void softDelete(final ProjectTable projectTable, final String comment) {
+        if (comment == null || comment.isBlank()) {
+            throw new HangarApiException(HttpStatus.BAD_REQUEST, "Soft Deleting requires a comment");
+        }
         if (comment.length() > 300) {
             throw new HangarApiException(HttpStatus.BAD_REQUEST, "Comment is too long");
         }

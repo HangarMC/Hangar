@@ -20,19 +20,24 @@ const setVisibility = computed(() => useBackendData.visibilities.find((v) => v.n
 const currentVisibility = computed(() => useBackendData.visibilities.find((v) => v.name === props.propVisibility));
 
 async function submit(): Promise<void> {
-  await useInternalApi(props.postUrl, "post", {
-    visibility: visibility.value,
-    comment: setVisibility.value?.showModal ? reason.value : undefined,
-  }).catch((err) => handleRequestError(err));
-  reason.value = "";
-  if (setVisibility.value) {
-    notification.success(i18n.t("visibility.modal.success", [props.type, i18n.t(setVisibility.value?.title)]));
-  }
+  try {
+    await useInternalApi(props.postUrl, "post", {
+      visibility: visibility.value,
+      comment: setVisibility.value?.showModal ? reason.value : undefined,
+    });
 
-  if (visibility.value === Visibility.SoftDelete) {
-    await router.push("/");
-  } else {
-    router.go(0);
+    reason.value = "";
+    if (setVisibility.value) {
+      notification.success(i18n.t("visibility.modal.success", [props.type, i18n.t(setVisibility.value?.title)]));
+    }
+
+    if (visibility.value === Visibility.SoftDelete) {
+      await router.push("/");
+    } else {
+      router.go(0);
+    }
+  } catch (err) {
+    handleRequestError(err);
   }
 }
 </script>
