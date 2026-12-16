@@ -45,7 +45,7 @@ function onWheel(event: WheelEvent) {
   if (!raw) return;
 
   event.preventDefault();
-  const scale = event.deltaMode === 1 ? 16 : event.deltaMode === 2 ? (viewport.value?.clientWidth ?? 0) : 1;
+  const scale = event.deltaMode === 1 ? 16 : (event.deltaMode === 2 ? (viewport.value?.clientWidth ?? 0) : 1);
   move(raw * scale);
 }
 
