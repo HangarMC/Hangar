@@ -22,7 +22,7 @@ public interface PinnedProjectDAO {
     @SqlQuery("""
         SELECT pp.* FROM pinned_projects pp
         WHERE pp.user_id = :userId
-          <if(!canSeeHidden)>AND (NOT pp.unlisted <if(requesterId)>OR <requesterId> = ANY(pp.project_members)<endif>)<endif>
+          <if(!canSeeHidden)>AND ((pp.visibility = 0 AND NOT pp.unlisted) <if(requesterId)>OR <requesterId> = ANY(pp.project_members)<endif>)<endif>
         """)
     @RegisterConstructorMapper(ProjectCompact.class)
     List<ProjectCompact> pinnedProjects(long userId, @Define boolean canSeeHidden, @Define Long requesterId);
