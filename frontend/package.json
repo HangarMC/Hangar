@@ -107,7 +107,7 @@
     "pnpm": "12.29.0",
     "prettier": "3.10.2",
     "sass": "1.109.0",
-    "typescript": "6.0.3",
+    "typescript": "7.1.2",
     "ufo": "1.6.4",
     "unplugin-icons": "24.0.1",
     "unplugin-vue-components": "32.1.0",
