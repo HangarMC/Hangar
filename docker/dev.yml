@@ -1,4 +1,3 @@
-version: "3.7"
 name: hangar
 
 services:
@@ -61,12 +60,12 @@ services:
       start_period: 40s
 
   rustfs_setup:
-    image: minio/mc:RELEASE.2025-08-13T08-35-41Z
+    image: amazon/aws-cli:2.27.50
     environment:
-      MINIO_HOST: rustfs
-      MINIO_PORT: 9000
-      MINIO_USER: hangar_root
-      MINIO_PASS: hangar_pass
+      AWS_ACCESS_KEY_ID: hangar_root
+      AWS_SECRET_ACCESS_KEY: hangar_pass
+      AWS_DEFAULT_REGION: us-east-1
+      AWS_ENDPOINT_URL: http://rustfs:9000
     depends_on:
       rustfs:
         condition: service_healthy
@@ -76,16 +75,11 @@ services:
       - |
         set -e
 
-        until mc alias set rustfs http://rustfs:9000 hangar_root hangar_pass; do
-          echo 'RustFS is not ready yet, retrying in 2 seconds...'
-          sleep 2
-        done
-
         echo 'Create hangar bucket if it doesnt exists'
-        mc mb rustfs/hangar --ignore-existing
+        aws s3api head-bucket --bucket hangar 2>/dev/null || aws s3api create-bucket --bucket hangar
 
         echo 'Make hangar bucket public for download'
-        mc anonymous set download rustfs/hangar
+        aws s3api put-bucket-policy --bucket hangar --policy '{"Version":"2012-10-17","Statement":[{"Effect":"Allow","Principal":{"AWS":["*"]},"Action":["s3:GetObject"],"Resource":["arn:aws:s3:::hangar/*"]}]}'
 
         echo 'RustFS Configuration Complete!'
     restart: "no"
