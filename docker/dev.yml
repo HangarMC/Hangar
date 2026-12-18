@@ -12,15 +12,24 @@ services:
     volumes:
       - postgres_data:/var/lib/postgresql/data
 
+  # to get around ssl errors with meilisearch webhook, we need to proxy the requests through nginx
+  meili-webhook-proxy:
+    image: nginx:alpine
+    network_mode: host
+    volumes:
+      - ./meili-webhook-proxy.conf:/etc/nginx/conf.d/default.conf:ro
+
   meilisearch:
     image: getmeili/meilisearch:v1.13
-    ports:
-      - "7700:7700"
+    network_mode: host
     environment:
       MEILI_NO_ANALYTICS: "true"
-      MEILI_TASK_WEBHOOK_URL: "http://172.17.0.1:8080/api/internal/meili/webhook"
+      MEILI_HTTP_ADDR: "127.0.0.1:7700"
+      MEILI_TASK_WEBHOOK_URL: "http://127.0.0.1:8081/api/internal/meili/webhook"
     volumes:
       - meilisearch_data:/meili_data
+    depends_on:
+      - meili-webhook-proxy
 
   mailslurper:
     platform: linux/amd64
