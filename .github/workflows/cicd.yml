@@ -123,7 +123,7 @@ jobs:
         if: ${{ steps.vars.outputs.build_frontend == 'true' }}
         uses: pnpm/action-setup@v6
         with:
-          version: 10
+          version: 11
 
       - name: Set up Node
         if: ${{ steps.vars.outputs.build_frontend == 'true' }}
@@ -141,7 +141,11 @@ jobs:
       - name: Lint frontend
         if: ${{ steps.vars.outputs.build_frontend == 'true' }}
         working-directory: frontend
-        run: (pnpm lint:oxlint && pnpm lint:eslint)
+        run: |
+          pnpm lint:oxlint
+          pnpm lint:eslint
+          pnpm lint:prettier
+          pnpm lint:typecheck
 
       - name: Sync forth and back with crowdin
         if: ${{ steps.vars.outputs.build_frontend == 'true' }}
