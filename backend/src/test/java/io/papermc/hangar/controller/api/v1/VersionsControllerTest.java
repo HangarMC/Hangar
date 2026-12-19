@@ -2,9 +2,12 @@ package io.papermc.hangar.controller.api.v1;
 
 import io.papermc.hangar.controller.helper.ControllerTest;
 import io.papermc.hangar.controller.helper.TestData;
+import java.nio.charset.StandardCharsets;
 import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.Test;
 import org.springframework.http.MediaType;
+import org.springframework.mock.web.MockMultipartFile;
+import org.springframework.test.web.servlet.request.MockMultipartHttpServletRequestBuilder;
 
 import static org.hamcrest.Matchers.*;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
@@ -13,32 +16,54 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 class VersionsControllerTest extends ControllerTest {
 
     @Test
-    @Disabled
     void testUpload() throws Exception {
-        // first check
-        this.mockMvc.perform(get("/api/v1/projects/TestProject/versions")
+        this.mockMvc.perform(this.uploadRequest("3.0", true)
                 .with(this.apiKey(TestData.KEY_ADMIN)))
-            .andExpect(status().is(200))
-            .andExpect(jsonPath("$.pagination.count", is(2)))
-            .andExpect(jsonPath("$.result[0].name", is("1.0")))
-            .andExpect(jsonPath("$.result[1].name", is("2.0")));
+            .andExpect(status().isOk())
+            .andExpect(jsonPath("$.url", endsWith("/PaperMC/TestProject/versions/3.0")));
+    }
 
-        // TODO
-        // then upload
-        this.mockMvc.perform(post("/api/v1/projects/TestProject/upload")
-                .with(this.apiKey(TestData.KEY_ADMIN))
-                .header("Content-Type", MediaType.MULTIPART_FORM_DATA_VALUE))
-            .andExpect(status().is(201))
-            .andExpect(jsonPath("$.url", is("")));
-
-        // then check again
-        this.mockMvc.perform(get("/api/v1/projects/TestProject/versions")
+    @Test
+    void testUploadWithoutFiles() throws Exception {
+        this.mockMvc.perform(this.uploadRequest("3.1", false)
                 .with(this.apiKey(TestData.KEY_ADMIN)))
-            .andExpect(status().is(200))
-            .andExpect(jsonPath("$.pagination.count", is(3)))
-            .andExpect(jsonPath("$.result[0].name", is("1.0")))
-            .andExpect(jsonPath("$.result[1].name", is("2.0")))
-            .andExpect(jsonPath("$.result[2].name", is("3.0")));
+            .andExpect(status().isBadRequest())
+            .andExpect(jsonPath("$.message", is("Missing a file for platform(s): [PAPER]")))
+            .andExpect(jsonPath("$.isHangarApiException", is(true)))
+            .andExpect(jsonPath("$.httpError.statusCode", is(400)));
+    }
+
+    @Test
+    void testUploadWithNullFilesField() throws Exception {
+        this.mockMvc.perform(this.uploadRequest("3.5", "null")
+                .with(this.apiKey(TestData.KEY_ADMIN)))
+            .andExpect(status().isBadRequest())
+            .andExpect(content().contentTypeCompatibleWith(MediaType.APPLICATION_JSON))
+            .andExpect(jsonPath("$.isHangarApiException", is(true)))
+            .andExpect(jsonPath("$.httpError.statusCode", is(400)));
+    }
+
+    private MockMultipartHttpServletRequestBuilder uploadRequest(final String version, final boolean externalUrl) {
+        final String filesJson = "[{\"platforms\": [\"PAPER\"], \"externalUrl\": " + (externalUrl ? "\"https://google.com\"" : "null") + "}]";
+        return this.uploadRequest(version, filesJson);
+    }
+
+    private MockMultipartHttpServletRequestBuilder uploadRequest(final String version, final String filesJson) {
+        final String versionUpload = """
+            {
+              "version": "%s",
+              "platformDependencies": {"PAPER": ["1.8.8"]},
+              "files": %s,
+              "channel": "Release"
+            }
+            """.formatted(version, filesJson);
+        final MockMultipartFile versionUploadPart = new MockMultipartFile(
+            "versionUpload",
+            "",
+            MediaType.APPLICATION_JSON_VALUE,
+            versionUpload.getBytes(StandardCharsets.UTF_8)
+        );
+        return multipart("/api/v1/projects/TestProject/upload").file(versionUploadPart);
     }
 
     @Test
@@ -171,32 +196,25 @@ class VersionsControllerTest extends ControllerTest {
 
     // Authorization tests for @PermissionRequired, @Unlocked, @RequireAal annotations
     @Test
-    @Disabled // TODO upload
     void testUploadVersionWithoutPermission() throws Exception {
-        // User without CREATE_VERSION permission should be denied
-        this.mockMvc.perform(post("/api/v1/projects/TestProject/upload")
-                .with(this.apiKey(TestData.KEY_PROJECT_ONLY))
-                .header("Content-Type", "multipart/form-data"))
-            .andExpect(status().is(403));
+        // Projects without CREATE_VERSION permission are concealed
+        this.mockMvc.perform(this.uploadRequest("3.2", true)
+                .with(this.apiKey(TestData.KEY_PROJECT_ONLY)))
+            .andExpect(status().isNotFound());
     }
 
     @Test
-    @Disabled // TODO upload
     void testUploadVersionWithoutAuth() throws Exception {
-        // Unauthenticated user should be denied
-        this.mockMvc.perform(post("/api/v1/projects/TestProject/upload")
-                .header("Content-Type", "multipart/form-data"))
-            .andExpect(status().is(401));
+        this.mockMvc.perform(this.uploadRequest("3.3", true))
+            .andExpect(status().isForbidden());
     }
 
     // Authorization tests for @Unlocked annotation
     @Test
-    @Disabled // TODO upload
     void testUploadVersionWithLockedUser() throws Exception {
-        // Locked/banned user should be denied by @Unlocked annotation
-        this.mockMvc.perform(post("/api/v1/projects/TestProject/upload")
-                .with(this.apiKey(TestData.KEY_BANNED))
-                .header("Content-Type", "multipart/form-data"))
-            .andExpect(status().is(403));
+        // Projects without CREATE_VERSION permission are concealed from locked users too
+        this.mockMvc.perform(this.uploadRequest("3.4", true)
+                .with(this.apiKey(TestData.KEY_BANNED)))
+            .andExpect(status().isNotFound());
     }
 }
