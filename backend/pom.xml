@@ -36,7 +36,7 @@
         <jsitemapgenerator.version>4.5</jsitemapgenerator.version>
         <org-json.version>20260814</org-json.version>
         <bucket4j.version>8.23.0</bucket4j.version>
-        <datafaker.version>2.7.0</datafaker.version>
+        <datafaker.version>3.0.0</datafaker.version>
         <jwt.version>4.6.2</jwt.version>
         <jetbrains-annotations.version>26.1.0</jetbrains-annotations.version>
         <jarscanner.version>1.0-SNAPSHOT</jarscanner.version>
