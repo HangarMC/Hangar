@@ -16,7 +16,7 @@ public class User extends Model implements Named, Identified {
 
     private final long id;
     private final String name;
-    private final String tagline;
+    private final @Nullable String tagline;
     private final List<Long> roles;
     private final long projectCount;
     private final boolean isOrganization;
@@ -26,7 +26,7 @@ public class User extends Model implements Named, Identified {
     private final JSONB socials;
 
     @JdbiConstructor
-    public User(final OffsetDateTime createdAt, final long id, final String name, final String tagline, final List<Long> roles, final long projectCount, final boolean locked, @Nullable final List<UserNameChange> nameHistory, final String avatarUrl, final JSONB socials) {
+    public User(final OffsetDateTime createdAt, final long id, final String name, final @Nullable String tagline, final List<Long> roles, final long projectCount, final boolean locked, @Nullable final List<UserNameChange> nameHistory, final String avatarUrl, final JSONB socials) {
         super(createdAt);
         this.id = id;
         this.name = name;
@@ -50,7 +50,7 @@ public class User extends Model implements Named, Identified {
         return this.name;
     }
 
-    public String getTagline() {
+    public @Nullable String getTagline() {
         return this.tagline;
     }
 
