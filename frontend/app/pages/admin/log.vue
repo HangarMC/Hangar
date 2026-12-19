@@ -132,9 +132,10 @@ function dayLabel(day: string) {
 }
 
 const groups = computed(() => {
-  type Entry = { key: string; item: HangarLoggedAction; link?: { to: string; text: string }; summary?: string; details: boolean };
+  type ActionLogEntry = HangarLoggedAction & { reason?: string };
+  type Entry = { key: string; item: ActionLogEntry; link?: { to: string; text: string }; summary?: string; details: boolean };
   const result: { day: string; label: string; entries: Entry[] }[] = [];
-  const items = actionLogs.value?.result || [];
+  const items: ActionLogEntry[] = actionLogs.value?.result || [];
   let index = 0;
   for (const item of items) {
     const day = toISODateString(new Date(item.createdAt));
@@ -143,7 +144,13 @@ const groups = computed(() => {
       group = { day, label: dayLabel(day), entries: [] };
       result.push(group);
     }
-    group.entries.push({ key: String(index++), item, link: contextLink(item), summary: summary(item), details: Boolean(item.oldState || item.newState) });
+    group.entries.push({
+      key: String(index++),
+      item,
+      link: contextLink(item),
+      summary: summary(item),
+      details: Boolean(item.oldState || item.newState || item.reason),
+    });
   }
   return result;
 });
@@ -294,6 +301,10 @@ useSeo(computed(() => ({ title: i18n.t("userActionLog.title"), route })));
                       </Button>
                     </template>
                   </DiffModal>
+                </div>
+                <div v-if="entry.item.reason" class="min-w-0 sm:col-span-2">
+                  <div class="mb-1 text-xs font-semibold text-gray-secondary uppercase tracking-wide">{{ i18n.t("userActionLog.reason") }}</div>
+                  <p class="text-sm break-words whitespace-pre-wrap">{{ entry.item.reason }}</p>
                 </div>
                 <div v-if="entry.item.address" class="text-xs text-gray-secondary font-mono sm:hidden">{{ entry.item.address }}</div>
               </div>

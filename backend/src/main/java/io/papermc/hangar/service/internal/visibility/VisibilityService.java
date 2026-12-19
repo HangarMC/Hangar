@@ -46,12 +46,13 @@ abstract class VisibilityService<LC extends LogContext<?, LC>, M extends Table &
 
         this.updateLastVisChange(this.getHangarPrincipal().getUserId(), model.getId());
 
-        this.insertNewVisibilityEntry(this.changeTableConstructor.create(this.getHangarPrincipal().getUserId(), comment == null ? "" : comment, newVisibility, model.getId()));
+        final String reason = comment == null ? "" : comment;
+        this.insertNewVisibilityEntry(this.changeTableConstructor.create(this.getHangarPrincipal().getUserId(), reason, newVisibility, model.getId()));
 
         final Visibility oldVis = model.getVisibility();
         model.setVisibility(newVisibility);
         model = this.updateModel(model);
-        model.logAction(this.actionLogger, this.visibilityChangeLogAction, newVisibility.getTitle(), oldVis.getTitle());
+        model.logAction(this.actionLogger, this.visibilityChangeLogAction, newVisibility.getTitle(), oldVis.getTitle(), reason);
         this.postUpdate(model);
         return model;
     }

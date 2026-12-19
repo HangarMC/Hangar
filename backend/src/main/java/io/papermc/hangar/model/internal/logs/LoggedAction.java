@@ -10,12 +10,14 @@ public class LoggedAction<LC extends LogContext<? extends LoggedActionTable, LC>
     private final LC context;
     private final String newState;
     private final String oldState;
+    private final String reason;
 
-    LoggedAction(final LogAction<LC> type, final LC context, final String newState, final String oldState) {
+    LoggedAction(final LogAction<LC> type, final LC context, final String newState, final String oldState, final String reason) {
         this.type = type;
         this.context = context;
         this.newState = Objects.requireNonNull(newState);
         this.oldState = Objects.requireNonNull(oldState);
+        this.reason = Objects.requireNonNull(reason);
     }
 
     public LogAction<LC> getType() {
@@ -32,5 +34,9 @@ public class LoggedAction<LC extends LogContext<? extends LoggedActionTable, LC>
 
     public String getOldState() {
         return this.oldState;
+    }
+
+    public String getReason() {
+        return this.reason;
     }
 }

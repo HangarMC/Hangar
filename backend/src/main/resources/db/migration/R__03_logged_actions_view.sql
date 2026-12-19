@@ -2,7 +2,7 @@ DROP VIEW IF EXISTS v_logged_actions;
 
 CREATE OR REPLACE VIEW v_logged_actions
         (id, created_at, user_id, user_name, address, action, context_type, new_state, old_state, p_id, p_slug, p_owner_name, pv_id, pv_version_string,
-         pv_platforms, pp_id, pp_name, pp_slug, s_id, s_name)
+         pv_platforms, pp_id, pp_name, pp_slug, s_id, s_name, reason)
 AS
     SELECT a.id,
            a.created_at,
@@ -23,7 +23,8 @@ AS
            NULL::character varying(255) AS pp_name,
            NULL::character varying(255) AS pp_slug,
            NULL::bigint                 AS s_id,
-           NULL::character varying(255) AS s_name
+           NULL::character varying(255) AS s_name,
+           a.reason                     AS reason
     FROM logged_actions_project a
         LEFT JOIN users u ON a.user_id = u.id
         LEFT JOIN projects p ON a.project_id = p.id
@@ -48,7 +49,8 @@ AS
            NULL::character varying AS pp_name,
            NULL::character varying AS pp_slug,
            NULL::bigint            AS s_id,
-           NULL::character varying AS s_name
+           NULL::character varying AS s_name,
+           a.reason                AS reason
     FROM logged_actions_version a
         LEFT JOIN users u ON a.user_id = u.id
         LEFT JOIN project_versions pv ON a.version_id = pv.id
@@ -74,7 +76,8 @@ AS
            pp.name                 AS pp_name,
            pp.slug                 AS pp_slug,
            NULL::bigint            AS s_id,
-           NULL::character varying AS s_name
+           NULL::character varying AS s_name,
+           ''::text                AS reason
     FROM logged_actions_page a
         LEFT JOIN users u ON a.user_id = u.id
         LEFT JOIN project_pages pp ON a.page_id = pp.id
@@ -100,7 +103,8 @@ AS
            NULL::character varying AS pp_name,
            NULL::character varying AS pp_slug,
            s.id                    AS s_id,
-           s.name                  AS s_name
+           s.name                  AS s_name,
+           ''::text                AS reason
     FROM logged_actions_user a
         LEFT JOIN users u ON a.user_id = u.id
         LEFT JOIN users s ON a.subject_id = s.id
@@ -124,7 +128,8 @@ AS
            NULL::character varying AS pp_name,
            NULL::character varying AS pp_slug,
            s.id                    AS s_id,
-           s.name                  AS s_name
+           s.name                  AS s_name,
+           ''::text                AS reason
     FROM logged_actions_organization a
         LEFT JOIN organizations o ON a.organization_id = o.id
         LEFT JOIN users u ON a.user_id = u.id

@@ -20,13 +20,14 @@ public class HangarLoggedAction extends Model {
     private final Context contextType;
     private final String newState;
     private final String oldState;
+    private final String reason;
     private final LogProject project;
     private final LogVersion version;
     private final LogPage page;
     private final LogSubject subject;
     private InetAddress address;
 
-    public HangarLoggedAction(final OffsetDateTime createdAt, final Long userId, final String userName, final InetAddress address, final LogAction<?> action, @EnumByOrdinal final Context contextType, final String newState, final String oldState, @Nested("p_") final LogProject project, @Nested("pv_") final LogVersion version, @Nested("pp_") final LogPage page, @Nested("s_") final LogSubject subject) {
+    public HangarLoggedAction(final OffsetDateTime createdAt, final Long userId, final String userName, final InetAddress address, final LogAction<?> action, @EnumByOrdinal final Context contextType, final String newState, final String oldState, final String reason, @Nested("p_") final LogProject project, @Nested("pv_") final LogVersion version, @Nested("pp_") final LogPage page, @Nested("s_") final LogSubject subject) {
         super(createdAt);
         this.userId = userId;
         this.userName = userName;
@@ -35,6 +36,7 @@ public class HangarLoggedAction extends Model {
         this.contextType = contextType;
         this.newState = newState;
         this.oldState = oldState;
+        this.reason = reason;
         this.project = project;
         this.version = version;
         this.page = page;
@@ -71,6 +73,10 @@ public class HangarLoggedAction extends Model {
 
     public String getOldState() {
         return this.oldState;
+    }
+
+    public String getReason() {
+        return this.reason;
     }
 
     public LogProject getProject() {

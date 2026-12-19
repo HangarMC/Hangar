@@ -13,6 +13,10 @@ public interface Loggable<LC extends LogContext<?, LC>> {
         this.getLogInserter(actionLogger).accept(logAction.create(this.createLogContext(), newState, oldState));
     }
 
+    default void logAction(final UserActionLogService actionLogger, final LogAction<LC> logAction, final @NotNull String newState, final @NotNull String oldState, final @NotNull String reason) {
+        this.getLogInserter(actionLogger).accept(logAction.create(this.createLogContext(), newState, oldState, reason));
+    }
+
     Consumer<LoggedAction<LC>> getLogInserter(UserActionLogService actionLogger);
 
     LC createLogContext();

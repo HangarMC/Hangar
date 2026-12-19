@@ -24,7 +24,7 @@ import org.jdbi.v3.stringtemplate4.UseStringTemplateEngine;
 public interface LoggedActionsDAO {
 
     @Timestamped
-    @SqlUpdate("INSERT INTO logged_actions_project (created_at, user_id, address, action, project_id, new_state, old_state) VALUES (:now, :userId, :address, :action, :projectId, :newState, :oldState)")
+    @SqlUpdate("INSERT INTO logged_actions_project (created_at, user_id, address, action, project_id, new_state, old_state, reason) VALUES (:now, :userId, :address, :action, :projectId, :newState, :oldState, :reason)")
     void insertProjectLog(@BindBean LoggedActionsProjectTable loggedActionsProjectTable);
 
     @Timestamped
@@ -32,7 +32,7 @@ public interface LoggedActionsDAO {
     void insertProjectPageLog(@BindBean LoggedActionsPageTable loggedActionsPageTable);
 
     @Timestamped
-    @SqlUpdate("INSERT INTO logged_actions_version (created_at, user_id, address, action, project_id, version_id, new_state, old_state) VALUES (:now, :userId, :address, :action, :projectId, :versionId, :newState, :oldState)")
+    @SqlUpdate("INSERT INTO logged_actions_version (created_at, user_id, address, action, project_id, version_id, new_state, old_state, reason) VALUES (:now, :userId, :address, :action, :projectId, :versionId, :newState, :oldState, :reason)")
     void insertVersionLog(@BindBean LoggedActionsVersionTable loggedActionsVersionTable);
 
     @Timestamped

@@ -12,6 +12,7 @@ public abstract class LoggedActionTable extends Table {
     private final PGLoggedAction action;
     private final String newState;
     private final String oldState;
+    private final String reason;
 
     protected LoggedActionTable(final long userId, final InetAddress address, final LoggedAction<?> action) {
         this.userId = userId;
@@ -19,6 +20,7 @@ public abstract class LoggedActionTable extends Table {
         this.action = action.getType().getPgLoggedAction();
         this.newState = action.getNewState();
         this.oldState = action.getOldState();
+        this.reason = action.getReason();
     }
 
     public long getUserId() {
@@ -39,6 +41,10 @@ public abstract class LoggedActionTable extends Table {
 
     public String getOldState() {
         return this.oldState;
+    }
+
+    public String getReason() {
+        return this.reason;
     }
 
     @Override

@@ -96,6 +96,10 @@ public class LogAction<LC extends LogContext<? extends LoggedActionTable, LC>> {
     }
 
     public LoggedAction<LC> create(final LC context, final @NotNull String newState, final @NotNull String oldState) {
-        return new LoggedAction<>(this, context, newState, oldState);
+        return this.create(context, newState, oldState, "");
+    }
+
+    public LoggedAction<LC> create(final LC context, final @NotNull String newState, final @NotNull String oldState, final @NotNull String reason) {
+        return new LoggedAction<>(this, context, newState, oldState, reason);
     }
 }
