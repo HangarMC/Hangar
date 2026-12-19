@@ -56,7 +56,9 @@ public class RequiredNullableModelConverter implements ModelConverter {
             return resolved;
         }
 
-        final JavaType javaType = this.mapper.constructType(type.getType());
+        final JavaType javaType = type.getType() instanceof tools.jackson.databind.JavaType jackson3Type
+            ? this.mapper.getTypeFactory().constructFromCanonical(jackson3Type.toCanonical())
+            : this.mapper.constructType(type.getType());
         if (javaType.isContainerType() || javaType.isEnumType() || javaType.getRawClass().getName().startsWith("java.")) {
             return resolved;
         }
@@ -132,6 +134,7 @@ public class RequiredNullableModelConverter implements ModelConverter {
         if (property.getTypes() != null && !property.getTypes().isEmpty()) {
             property.addType("null");
         } else if (property.getAnyOf() != null || property.getOneOf() != null) {
+            //noinspection rawtypes
             final List<Schema> alternatives = new ArrayList<>(property.getAnyOf() != null ? property.getAnyOf() : property.getOneOf());
             if (alternatives.stream().noneMatch(s -> s.getTypes() != null && s.getTypes().contains("null"))) {
                 alternatives.add(nullSchema());
