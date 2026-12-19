@@ -26,9 +26,9 @@ import org.springframework.stereotype.Component;
 /**
  * Adds two things to model schemas that swagger doesn't (fully) handle itself:
  * <ul>
- *     <li>properties that are always included when serializing are marked as required</li>
- *     <li>of those, properties whose field or getter is annotated with any {@code @Nullable} are marked as nullable,
- *     swagger only picks up declaration annotations, not type-use ones like checkerframework's or jspecify's.
+ *     <li>non-nullable properties that are always included when serializing are marked as required</li>
+ *     <li>properties whose field or getter is annotated with any {@code @Nullable} are optional and, if always serialized, nullable.
+ *     Swagger only picks up declaration annotations, not type-use ones like checkerframework's or jspecify's.
  *     Properties that are omitted when null (e.g. {@code @JsonInclude(NON_NULL)}) are optional instead of nullable</li>
  * </ul>
  */
@@ -77,13 +77,17 @@ public class RequiredNullableModelConverter implements ModelConverter {
             if (propertySchema == null) {
                 continue;
             }
-            // properties that are always serialized are also the only ones that can be serialized as null
-            if (!isAlwaysSerialized(config, beanClass, beanInclusion, property)) {
-                continue;
+            final boolean nullable = isNullable(property) || isNullableSchema(propertySchema);
+            if (nullable) {
+                required.remove(property.getName());
             }
-            required.add(property.getName());
-            if (isNullable(property)) {
-                schema.getProperties().put(property.getName(), makeNullable(propertySchema));
+            // properties that are always serialized are also the only ones that can be serialized as null
+            if (isAlwaysSerialized(config, beanClass, beanInclusion, property)) {
+                if (nullable) {
+                    schema.getProperties().put(property.getName(), makeNullable(propertySchema));
+                } else {
+                    required.add(property.getName());
+                }
             }
         }
         schema.setRequired(required.isEmpty() ? null : new ArrayList<>(required));
@@ -104,6 +108,13 @@ public class RequiredNullableModelConverter implements ModelConverter {
         return Stream.of(property.getField(), property.getGetter())
             .map(member -> member == null ? null : member.getAnnotated())
             .anyMatch(RequiredNullableModelConverter::hasNullableAnnotation);
+    }
+
+    private static boolean isNullableSchema(final Schema<?> schema) {
+        return Boolean.TRUE.equals(schema.getNullable())
+            || schema.getTypes() != null && schema.getTypes().contains("null")
+            || schema.getAnyOf() != null && schema.getAnyOf().stream().anyMatch(RequiredNullableModelConverter::isNullableSchema)
+            || schema.getOneOf() != null && schema.getOneOf().stream().anyMatch(RequiredNullableModelConverter::isNullableSchema);
     }
 
     private static boolean hasNullableAnnotation(final Object member) {

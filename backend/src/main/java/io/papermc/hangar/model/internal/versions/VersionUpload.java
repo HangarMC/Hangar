@@ -28,8 +28,8 @@ public class VersionUpload {
 
     // @el(root: String)
     private final @Validate(SpEL = "@validate.max(#root, @'hangar-io.papermc.hangar.config.hangar.HangarConfig'.pages.maxLen)", message = "page.new.error.maxLength") String description;
-    @NotNull(message = "version.new.error.invalidNumOfPlatforms")
-    @Size(min = 1, max = 3, message = "version.new.error.invalidNumOfPlatforms")
+    @NotNull(message = "version.new.error.invalidNumberOfFiles")
+    @Size(min = 1, max = 3, message = "version.new.error.invalidNumberOfFiles")
     private final List<@Valid MultipartFileOrUrl> files;
 
     // @el(root: String)
