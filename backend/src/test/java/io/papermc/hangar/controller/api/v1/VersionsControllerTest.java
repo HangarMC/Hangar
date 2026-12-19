@@ -39,6 +39,7 @@ class VersionsControllerTest extends ControllerTest {
                 .with(this.apiKey(TestData.KEY_ADMIN)))
             .andExpect(status().isBadRequest())
             .andExpect(content().contentTypeCompatibleWith(MediaType.APPLICATION_JSON))
+            .andExpect(jsonPath("$.message", is("version.new.error.invalidNumberOfFiles")))
             .andExpect(jsonPath("$.isHangarApiException", is(true)))
             .andExpect(jsonPath("$.httpError.statusCode", is(400)));
     }

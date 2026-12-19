@@ -5,13 +5,16 @@ import io.papermc.hangar.exceptions.HangarApiException;
 import io.papermc.hangar.exceptions.HangarResponseException;
 import io.papermc.hangar.exceptions.MultiHangarApiException;
 import jakarta.servlet.http.HttpServletRequest;
+import java.util.Objects;
 import java.util.Optional;
 import org.jetbrains.annotations.NotNull;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.context.MessageSourceResolvable;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.HttpStatusCode;
 import org.springframework.http.ResponseEntity;
+import org.springframework.web.method.annotation.HandlerMethodValidationException;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ControllerAdvice;
 import org.springframework.web.bind.annotation.ExceptionHandler;
@@ -81,6 +84,17 @@ public class HangarExceptionHandler extends ResponseEntityExceptionHandler {
     @Override
     protected @NotNull ResponseEntity<Object> handleMethodArgumentNotValid(final @NotNull MethodArgumentNotValidException ex, final @NotNull HttpHeaders headers, final @NotNull HttpStatusCode status, final @NotNull WebRequest request) {
         return new ResponseEntity<>(ex, headers, status);
+    }
+
+    @Override
+    protected @NotNull ResponseEntity<Object> handleHandlerMethodValidationException(final @NotNull HandlerMethodValidationException ex, final @NotNull HttpHeaders headers,
+                                                                                     final @NotNull HttpStatusCode status, final @NotNull WebRequest request) {
+        final String message = ex.getAllErrors().stream()
+            .map(MessageSourceResolvable::getDefaultMessage)
+            .filter(Objects::nonNull)
+            .findFirst()
+            .orElse("Validation failure");
+        return new ResponseEntity<>(new HangarApiException(status.value(), message), headers, status);
     }
 
     @Override
