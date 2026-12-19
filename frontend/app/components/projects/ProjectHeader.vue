@@ -114,7 +114,10 @@ function requiresConfirmation(): ConfirmationType {
       </div>
     </Alert>
     <Alert v-else-if="project.visibility === Visibility.SoftDelete" type="danger">
-      {{ i18n.t("visibility.notice." + project.visibility, [project.lastVisibilityChangeUserName]) }}
+      <div>
+        <div>{{ i18n.t("visibility.notice." + project.visibility, [project.lastVisibilityChangeUserName]) }}</div>
+        <Markdown v-if="project.lastVisibilityChangeComment" :raw="project.lastVisibilityChangeComment" class="mt-2" inline />
+      </div>
     </Alert>
     <Alert v-else type="danger">
       {{ i18n.t("visibility.notice." + project.visibility) }}
