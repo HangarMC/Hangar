@@ -44,6 +44,16 @@ public interface PermissionsDAO {
         return this._getProjectPermission(userId, null, slug);
     }
 
+    // like getProjectPermission but excluding global perms, used for membership checks
+    @SqlQuery("""
+        with p as (SELECT p.id as id, p.owner_id as owner_id from projects p where p.id = :projectId)
+        SELECT
+            (coalesce((SELECT permission from project_trust where user_id = :userId and project_id = p.id), B'0'::bit(64)) |
+            coalesce((SELECT permission from organization_trust where user_id = :userId and organization_id = p.owner_id), B'0'::bit(64)))::bigint as perm_value
+        FROM p;
+    """)
+    Permission getProjectMembershipPermission(long userId, long projectId);
+
     @ValueColumn("permission")
     @RegisterConstructorMapper(UserTable.class)
     @SqlQuery("SELECT u.*, (coalesce(gt.permission, B'0'::bit(64)) | coalesce(pt.permission, B'0'::bit(64)) | coalesce(ot.permission, B'0'::bit(64)))::bigint AS permission" +

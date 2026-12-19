@@ -59,6 +59,14 @@ public class PermissionService extends HangarComponent {
         return this.permissionsDAO.getProjectMemberPermissions(projectId);
     }
 
+    public boolean isProjectMember(final @Nullable Long userId, final long projectId) {
+        if (userId == null) {
+            return false;
+        }
+        return this.getPermissions(userId, id -> this.permissionsDAO.getProjectMembershipPermission(id, projectId))
+            .has(Permission.IsProjectMember);
+    }
+
     // Organization permissions
     public Permission getOrganizationPermissions(final @Nullable Long userId, final long orgId) {
         return this.getPermissions(userId, id -> this.permissionsDAO.getOrganizationPermission(id, orgId));

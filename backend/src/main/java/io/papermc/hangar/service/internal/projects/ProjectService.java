@@ -130,7 +130,10 @@ public class ProjectService extends HangarComponent {
             final var projectVisibilityChangeTable = this.projectVisibilityService.getLastVisibilityChange(projectId);
             lastVisibilityChangeComment = projectVisibilityChangeTable.getValue().getComment();
             if (project.getVisibility() == Visibility.SOFTDELETE) {
-                lastVisibilityChangeUserName = projectVisibilityChangeTable.getKey();
+                final String userName = projectVisibilityChangeTable.getKey();
+                final Long userId = projectVisibilityChangeTable.getValue().getCreatedBy();
+                lastVisibilityChangeUserName = userName != null && (this.getGlobalPermissions().has(Permission.IsStaff) || this.permissionService.isProjectMember(userId, projectId))
+                    ? userName : "staff";
             }
         }
 
