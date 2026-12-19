@@ -8,6 +8,7 @@ import io.papermc.hangar.model.api.requests.RequestPagination;
 import io.papermc.hangar.model.common.Permission;
 import io.papermc.hangar.model.db.log.LoggedActionTable;
 import io.papermc.hangar.model.internal.logs.HangarLoggedAction;
+import io.papermc.hangar.model.internal.logs.LogAction;
 import io.papermc.hangar.model.internal.logs.LoggedAction;
 import io.papermc.hangar.model.internal.logs.contexts.LogContext;
 import io.papermc.hangar.model.internal.logs.contexts.OrganizationContext;
@@ -64,9 +65,14 @@ public class UserActionLogService extends HangarComponent {
     @Transactional(readOnly = true)
     public PaginatedResult<HangarLoggedAction> getLogs(final RequestPagination pagination) {
         final List<HangarLoggedAction> log = this.loggedActionsDAO.getLog(pagination);
-        if (!this.getHangarPrincipal().isAllowedGlobal(Permission.ViewIp)) {
-            for (final HangarLoggedAction hangarLoggedAction : log) {
+        final boolean canViewIp = this.getHangarPrincipal().isAllowedGlobal(Permission.ViewIp);
+        final boolean canViewFlags = this.getHangarPrincipal().isAllowedGlobal(Permission.ModNotesAndFlags);
+        for (final HangarLoggedAction hangarLoggedAction : log) {
+            if (!canViewIp) {
                 hangarLoggedAction.hideAddress();
+            }
+            if (!canViewFlags && (hangarLoggedAction.getAction() == LogAction.PROJECT_FLAGGED || hangarLoggedAction.getAction() == LogAction.PROJECT_FLAG_RESOLVED)) {
+                hangarLoggedAction.hideReason();
             }
         }
         return new PaginatedResult<>(new Pagination(this.loggedActionsDAO.getLogCount(pagination), pagination), log);

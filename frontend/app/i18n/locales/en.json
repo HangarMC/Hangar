@@ -1542,6 +1542,7 @@
     "oldState": "Old State",
     "newState": "New State",
     "reason": "Reason",
+    "reportReason": "Report reason",
     "markdownView": "Markdown View",
     "diffView": "Diff View",
     "entries": "{count} entry | {count} entries",

@@ -133,7 +133,8 @@ public class ReviewService extends HangarComponent {
         final ProjectVersionReviewTable latestUnfinishedReview = this.getLatestUnfinishedReviewAndValidate(versionId);
         latestUnfinishedReview.setEndedAt(OffsetDateTime.now());
         if (this.projectVersionReviewsDAO.getUnfinishedReviews(versionId).size() == 1) { // only unfinished is the one about to be finished
-            this.changeVersionReviewState(versionId, ReviewState.UNREVIEWED, false);
+            final var message = msg.args().get("msg");
+            this.changeVersionReviewState(versionId, ReviewState.UNREVIEWED, false, message != null && message.isTextual() ? message.textValue() : "");
         }
         this.projectVersionReviewsDAO.insertMessage(new ProjectVersionReviewMessageTable(latestUnfinishedReview.getId(), msg.message(), new JSONB(msg.args()), ReviewAction.STOP));
         this.projectVersionReviewsDAO.update(latestUnfinishedReview);
@@ -180,11 +181,15 @@ public class ReviewService extends HangarComponent {
     }
 
     public void changeVersionReviewState(final long versionId, final ReviewState reviewState, final boolean approve) {
+        this.changeVersionReviewState(versionId, reviewState, approve, "");
+    }
+
+    private void changeVersionReviewState(final long versionId, final ReviewState reviewState, final boolean approve, final String reason) {
         ProjectVersionTable projectVersionTable = this.projectVersionsDAO.getProjectVersionTable(versionId);
         if (projectVersionTable.getReviewState() != reviewState) {
             final ReviewState oldState = projectVersionTable.getReviewState();
             projectVersionTable.setReviewState(reviewState);
-            this.actionLogger.version(LogAction.VERSION_REVIEW_STATE_CHANGED.create(VersionContext.of(projectVersionTable.getProjectId(), versionId), reviewState.getFrontendName(), oldState.getFrontendName()));
+            this.actionLogger.version(LogAction.VERSION_REVIEW_STATE_CHANGED.create(VersionContext.of(projectVersionTable.getProjectId(), versionId), reviewState.getFrontendName(), oldState.getFrontendName(), reason));
             if (approve) {
                 projectVersionTable.setReviewerId(this.getHangarPrincipal().getUserId());
                 projectVersionTable.setApprovedAt(OffsetDateTime.now());

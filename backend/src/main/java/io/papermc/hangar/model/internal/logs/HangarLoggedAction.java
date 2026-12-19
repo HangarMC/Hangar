@@ -20,7 +20,7 @@ public class HangarLoggedAction extends Model {
     private final Context contextType;
     private final String newState;
     private final String oldState;
-    private final String reason;
+    private String reason;
     private final LogProject project;
     private final LogVersion version;
     private final LogPage page;
@@ -77,6 +77,10 @@ public class HangarLoggedAction extends Model {
 
     public String getReason() {
         return this.reason;
+    }
+
+    public void hideReason() {
+        this.reason = "";
     }
 
     public LogProject getProject() {

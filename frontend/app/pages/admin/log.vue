@@ -7,6 +7,7 @@ import IconMdiAccountOutline from "~icons/mdi/account-outline";
 import IconMdiAccountGroupOutline from "~icons/mdi/account-group-outline";
 import { Context } from "#shared/types/backend";
 import type { HangarLoggedAction } from "#shared/types/backend";
+import { formatActionLogReason } from "#shared/actionLogReason";
 
 definePageMeta({
   globalPermsRequired: ["ViewLogs"],
@@ -185,6 +186,14 @@ function translated(value?: string) {
   return value && i18n.te(value) ? i18n.t(value) : value;
 }
 
+function isFlag(item: HangarLoggedAction) {
+  return item.action.pgLoggedAction === "project_flagged" || item.action.pgLoggedAction === "project_flag_resolved";
+}
+
+function displayReason(item: HangarLoggedAction, reason: string) {
+  return formatActionLogReason(reason, isFlag(item), (category) => translated(category) ?? category);
+}
+
 function stateSides(item: HangarLoggedAction) {
   return [
     { label: i18n.t("userActionLog.oldState"), value: item.oldState },
@@ -303,8 +312,10 @@ useSeo(computed(() => ({ title: i18n.t("userActionLog.title"), route })));
                   </DiffModal>
                 </div>
                 <div v-if="entry.item.reason" class="min-w-0 sm:col-span-2">
-                  <div class="mb-1 text-xs font-semibold text-gray-secondary uppercase tracking-wide">{{ i18n.t("userActionLog.reason") }}</div>
-                  <p class="text-sm break-words whitespace-pre-wrap">{{ entry.item.reason }}</p>
+                  <div class="mb-1 text-xs font-semibold text-gray-secondary uppercase tracking-wide">
+                    {{ i18n.t(isFlag(entry.item) ? "userActionLog.reportReason" : "userActionLog.reason") }}
+                  </div>
+                  <p class="text-sm break-words whitespace-pre-wrap">{{ displayReason(entry.item, entry.item.reason) }}</p>
                 </div>
                 <div v-if="entry.item.address" class="text-xs text-gray-secondary font-mono sm:hidden">{{ entry.item.address }}</div>
               </div>

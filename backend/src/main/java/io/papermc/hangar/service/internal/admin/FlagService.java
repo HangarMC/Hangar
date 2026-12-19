@@ -69,7 +69,7 @@ public class FlagService extends HangarComponent {
             throw new HangarApiException("project.flag.error.commentTooLong");
         }
         this.projectFlagsDAO.insert(new ProjectFlagTable(projectId, this.getHangarPrincipal().getId(), reason, comment));
-        this.actionLogger.project(LogAction.PROJECT_FLAGGED.create(ProjectContext.of(projectId), "Flagged by " + this.getHangarPrincipal().getName(), ""));
+        this.actionLogger.project(LogAction.PROJECT_FLAGGED.create(ProjectContext.of(projectId), "Flagged by " + this.getHangarPrincipal().getName(), "", flagReason(reason, comment)));
         // TODO rewrite avatar fetching (for move this code to an async method)
         final String avatarUrl = this.avatarService.getProjectAvatarUrl(projectTable.getProjectId(), projectTable.getOwnerName());
         this.webhookService.handleEvent(new ProjectFlaggedEvent(this.getHangarPrincipal().getName(),
@@ -101,7 +101,11 @@ public class FlagService extends HangarComponent {
         final Long resolvedBy = resolved ? this.getHangarPrincipal().getId() : null;
         final OffsetDateTime resolvedAt = resolved ? OffsetDateTime.now() : null;
         this.projectFlagsDAO.markAsResolved(flagId, resolved, resolvedBy, resolvedAt);
-        hangarProjectFlag.logAction(this.actionLogger, LogAction.PROJECT_FLAG_RESOLVED, "Flag resolved by " + this.getHangarPrincipal().getName(), "Flag reported by " + hangarProjectFlag.getReportedByName());
+        hangarProjectFlag.logAction(this.actionLogger, LogAction.PROJECT_FLAG_RESOLVED, "Flag resolved by " + this.getHangarPrincipal().getName(), "Flag reported by " + hangarProjectFlag.getReportedByName(), flagReason(hangarProjectFlag.getReason(), hangarProjectFlag.getComment()));
+    }
+
+    private static String flagReason(final FlagReason reason, final String comment) {
+        return reason.getTitle() + "\n" + comment;
     }
 
     @Transactional
