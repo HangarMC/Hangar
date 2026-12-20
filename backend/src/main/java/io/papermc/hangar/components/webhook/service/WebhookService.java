@@ -35,6 +35,8 @@ public class WebhookService {
 
     private static final Logger logger = LoggerFactory.getLogger(WebhookService.class);
     private static final Pattern PLACEHOLDER = Pattern.compile("\\{\\{(\\w+)}}");
+    private static final Pattern DISCORD_MARKDOWN = Pattern.compile("[\\\\`*_~|\\[]");
+    private static final Pattern DISCORD_LINE_MARKDOWN = Pattern.compile("(?m)^([ \\t]*)(#{1,3}|>{1,3}|-#?|(\\d+)\\.)(?=[ \\t])");
 
     // TODO put these into a DB too
     private static final String discordProjectTemplateSource = """
@@ -177,7 +179,7 @@ public class WebhookService {
         }
 
         if (event instanceof final ProjectPublishedEvent projectPublishedEvent) {
-            values.put("description", projectPublishedEvent.getDescription());
+            values.put("description", escapeDiscordMarkdown(projectPublishedEvent.getDescription()));
         } else if (event instanceof final VersionPublishedEvent versionPublishedEvent) {
             values.put("description", versionPublishedEvent.getDescription());
             values.put("version", versionPublishedEvent.getVersion());
@@ -190,6 +192,16 @@ public class WebhookService {
         }
 
         return this.substitute(template, values);
+    }
+
+    private static String escapeDiscordMarkdown(final String text) {
+        if (text == null) {
+            return null;
+        }
+        final String escaped = DISCORD_MARKDOWN.matcher(text).replaceAll(match -> Matcher.quoteReplacement("\\" + match.group()));
+        return DISCORD_LINE_MARKDOWN.matcher(escaped).replaceAll(match -> Matcher.quoteReplacement(
+            match.group(1) + (match.group(3) == null ? "\\" + match.group(2) : match.group(3) + "\\.")
+        ));
     }
 
     // values are only ever inserted as string nodes, so they can never alter the structure of the template
