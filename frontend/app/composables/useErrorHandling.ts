@@ -44,6 +44,9 @@ export function handleRequestError(err: AxiosError | unknown, msg?: string | und
       if (msg) {
         notification.error(i18n.t(msg));
       }
+    } else if (isCloudflareError(err.response.data)) {
+      const errorMsg = cloudflareErrorMessage(err.response.data) || err.response.statusText || `HTTP ${err.response.status}`;
+      notification.error(msg ? `${i18n.t(msg)}: ${errorMsg}` : errorMsg);
     } else {
       if (!msg) {
         // todo: This shouldn't happen
@@ -104,10 +107,27 @@ function _handleErrorResponse(responseData: object, i18n?: Composer) {
       statusMessage: data.fieldErrors?.map((f) => f.errorMsg).join(", "),
     });
   }
+  if (isCloudflareError(responseData)) {
+    throw createError({
+      statusCode:
+        typeof responseData.status === "number" && Number.isSafeInteger(responseData.status) && responseData.status >= 400 && responseData.status <= 599
+          ? responseData.status
+          : 500,
+      message: cloudflareErrorMessage(responseData) || "Internal Server Error",
+    });
+  }
   throw createError({
     statusCode: ("status" in responseData ? (responseData?.status as number) : undefined) || 500,
     statusMessage: ("statusText" in responseData ? (responseData?.statusText as string) : undefined) || "Internal Server Error",
   });
+}
+
+function isCloudflareError(data: object): data is { cloudflare_error: true; status?: unknown; title?: unknown; detail?: unknown } {
+  return "cloudflare_error" in data && data.cloudflare_error === true;
+}
+
+function cloudflareErrorMessage(data: { title?: unknown; detail?: unknown }): string {
+  return [data.title, data.detail].filter((part): part is string => typeof part === "string" && part.trim().length > 0).join(": ");
 }
 
 function collectErrors(exception: HangarApiException | MultiHangarApiException, i18n: Composer): string[] {
