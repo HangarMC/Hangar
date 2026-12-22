@@ -42,7 +42,7 @@
         <jarscanner.version>1.0-SNAPSHOT</jarscanner.version>
         <jgroups-kube.version>3.0.0.Final</jgroups-kube.version>
         <totp.version>1.8.0</totp.version>
-        <webp.version>0.1.6</webp.version>
+        <webp.version>0.11.0</webp.version>
         <webauthn.version>2.10.1</webauthn.version>
         <logback-contrib.version>0.1.5</logback-contrib.version>
         <mockito-inline.version>5.2.0</mockito-inline.version>
@@ -313,7 +313,7 @@
 
         <!-- webp -->
         <dependency>
-            <groupId>org.sejda.imageio</groupId>
+            <groupId>com.github.usefulness</groupId>
             <artifactId>webp-imageio</artifactId>
             <version>${webp.version}</version>
         </dependency>
