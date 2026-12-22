@@ -103,7 +103,7 @@ public class FlagController extends HangarComponent {
     @ResponseStatus(HttpStatus.OK)
     @PermissionRequired(NamedPermission.MOD_NOTES_AND_FLAGS)
     @PostMapping(path = "/{id}/notify", consumes = MediaType.APPLICATION_JSON_VALUE)
-    public void notifyReportParty(@PathVariable final long id, @RequestBody final ReportNotificationForm form) {
+    public void notifyReportParty(@PathVariable final long id, @RequestBody final @Valid ReportNotificationForm form) {
         this.flagService.notifyParty(id, form.warning(), form.toReporter(), form.content());
     }
 }

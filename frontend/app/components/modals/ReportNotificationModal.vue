@@ -13,13 +13,17 @@ const content = ref<string>("");
 const warning = ref<boolean>(false);
 
 async function submit() {
-  await useInternalApi(`flags/${props.flag.id}/notify`, "post", {
-    warning: warning.value,
-    toReporter: props.sendToReporter,
-    content: content.value,
-  }).catch((err) => handleRequestError(err));
-  content.value = "";
-  router.go(0);
+  try {
+    await useInternalApi(`flags/${props.flag.id}/notify`, "post", {
+      warning: warning.value,
+      toReporter: props.sendToReporter,
+      content: content.value,
+    });
+    content.value = "";
+    router.go(0);
+  } catch (err) {
+    handleRequestError(err);
+  }
 }
 </script>
 
@@ -34,7 +38,7 @@ async function submit() {
   >
     <template #default>
       <span v-if="!sendToReporter">Note that changing the visibility already sends a notification to the project's members.</span>
-      <InputTextarea v-model.trim="content" rows="2" :label="i18n.t('flagReview.notification.prompt')" class="pb-2" />
+      <InputTextarea v-model.trim="content" rows="2" :maxlength="1000" counter :label="i18n.t('flagReview.notification.prompt')" class="pb-2" />
       <InputCheckbox v-model="warning" :label="i18n.t('flagReview.notification.asWarning')" />
     </template>
     <template #activator="{ on }">

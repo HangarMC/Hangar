@@ -178,7 +178,7 @@ async function updateInvite(invite: HangarOrganizationInvite | HangarProjectInvi
                 <IconMdiMessageOutline v-else />
               </div>
 
-              <div class="min-w-0 flex-1">
+              <div class="min-w-0 flex-1 break-words">
                 <NuxtLink
                   v-if="item.action"
                   :to="'/' + item.action"

@@ -23,7 +23,7 @@ async function submit(): Promise<void> {
   try {
     await useInternalApi(props.postUrl, "post", {
       visibility: visibility.value,
-      comment: setVisibility.value?.showModal ? reason.value : undefined,
+      comment: setVisibility.value?.showModal ? reason.value.trim() : undefined,
     });
 
     reason.value = "";
@@ -49,7 +49,7 @@ async function submit(): Promise<void> {
       <InputRadio v-for="vis in visibilities" :key="vis.name" v-model="visibility" :value="vis.name" :label="i18n.t(vis.title)" class="block" />
 
       <div v-if="showTextarea">
-        <InputTextarea v-model.trim="reason" rows="2" :label="i18n.t('visibility.modal.reason')" class="pt-3" />
+        <InputTextarea v-model="reason" rows="2" :maxlength="1000" counter :label="i18n.t('visibility.modal.reason')" class="pt-3" />
         <span class="text-sm">This will send the project owner a notification with the provided reason!</span>
         <br />
       </div>

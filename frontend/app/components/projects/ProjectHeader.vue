@@ -105,7 +105,7 @@ function requiresConfirmation(): ConfirmationType {
 <template>
   <div v-if="project && project.visibility !== Visibility.Public" class="mb-4">
     <Alert v-if="project.visibility === Visibility.NeedsChanges" type="danger">
-      <div>
+      <div class="min-w-0">
         <div class="text-bold">{{ i18n.t("visibility.notice." + project.visibility) }}</div>
         <Markdown :raw="project.lastVisibilityChangeComment || 'Unknown'" class="mt-2" inline />
         <div v-if="hasPerms(NamedPermission.EditPage)">
@@ -114,7 +114,7 @@ function requiresConfirmation(): ConfirmationType {
       </div>
     </Alert>
     <Alert v-else-if="project.visibility === Visibility.SoftDelete" type="danger">
-      <div>
+      <div class="min-w-0">
         <div>{{ i18n.t("visibility.notice." + project.visibility, [project.lastVisibilityChangeUserName]) }}</div>
         <Markdown v-if="project.lastVisibilityChangeComment" :raw="project.lastVisibilityChangeComment" class="mt-2" inline />
       </div>
