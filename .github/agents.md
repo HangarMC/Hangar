@@ -12,7 +12,7 @@ Browser → Nuxt SSR (:3333) → Nitro proxy (/api/…) → Spring Boot (:8080) 
 | Path | Stack |
 | --- | --- |
 | `backend/` | Java 25, Spring Boot 4.1, JDBI 3 (**not JPA**), Flyway, Maven |
-| `frontend/` | Nuxt 4.5 / Vue 3.5, TypeScript, UnoCSS, Pinia, pnpm 11 (Bun in prod) |
+| `frontend/` | Nuxt 4.5 / Vue 3.5, TypeScript, UnoCSS, Pinia, Bun |
 | `docker/`, `chart/` | Compose dev services, Helm |
 | `e2e/` | CodeceptJS + Playwright on BrowserStack |
 
@@ -68,13 +68,13 @@ SSR-first: register lifecycle hooks before any top-level `await`, guard `window`
 ```bash
 cd docker && docker-compose -f dev.yml up -d   # Postgres :5432, MeiliSearch :7700, Mailslurper :4436, RustFS :9000
 cd backend  && mvn spring-boot:run             # :8080          (mvn test for tests)
-cd frontend && pnpm dev                        # :3333, hot reload -- pnpm devStaging needs no local backend
+cd frontend && bun run dev                     # :3333, hot reload -- bun run devStaging needs no local backend
 
-cd frontend && pnpm lint:eslint && pnpm lint:prettier && pnpm lint:typecheck   # before finishing
+cd frontend && bun run lint:eslint && bun run lint:prettier && bun run lint:typecheck   # before finishing
 ```
 
 IntelliJ run configurations for all of the above live in `.run/`.
 
-CI (`.github/workflows/cicd.yml`) on push to `master`/`staging`: detect changed files → Maven build → pnpm lint + build → Docker push to GHCR. `e2e.yml` runs BrowserStack tests after a staging deploy.
+CI (`.github/workflows/cicd.yml`) on push to `master`/`staging`: detect changed files → Maven build → Bun lint + build → Docker push to GHCR. `e2e.yml` runs BrowserStack tests after a staging deploy.
 
 Claude Code users: the `hangar-backend`, `hangar-security`, `hangar-frontend` and `hangar-changelog` skills in `.claude/` carry these conventions in more depth.

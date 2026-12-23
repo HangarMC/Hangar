@@ -34,7 +34,7 @@ Fork the project and pull it in your IDE.
 
 * Docker is required in order to run the PostgreSQL database, the MeiliSearch engine and the dummy email server
 * Java 25 or higher
-* [pnpm](https://pnpm.io/installation) and [node](https://nodejs.org) (v22 or higher)
+* [Bun](https://bun.sh/docs/installation) (v1.4.5) and [Node.js](https://nodejs.org) (v24 or higher)
 * mvn
 * git
 * we strongly recommend using IntelliJ IDEA (Ultimate) as your IDE
@@ -46,11 +46,11 @@ To get the project running locally, you need to follow a few steps:
 #### Frontend only
 
 1. Install the frontend deps:  
-   **Using IntelliJ**: Right-click the package.json file in the frontend directory and click `Run 'pnpm install'` (or click the button in the `Update dependencies` toast)  
-   **Manually**: Move to the frontend directory: `cd frontend` then run `pnpm install`.
+   **Using IntelliJ**: Right-click the package.json file in the frontend directory and click `Run 'bun install'` (or click the button in the `Update dependencies` toast)<br>
+   **Manually**: Move to the frontend directory: `cd frontend` then run `bun install`.
 2. Start the frontend.  
    **Using IntelliJ**: Run the `frontend without backend` run config (or click the green arrow in the gutter on this line)  
-   **Manually**: Move to the frontend directory: `cd frontend` then run `pnpm run devStaging`.
+   **Manually**: Move to the frontend directory: `cd frontend` then run `bun run devStaging`.
 3. After that, open https://localhost:3333, and if all went well, Hangar should be up and running.
 4. You can open https://localhost:3333/onboarding and create an admin account, or once you logged in, generate fake data.
 
@@ -64,11 +64,11 @@ To get the project running locally, you need to follow a few steps:
    **Using IntelliJ Community**: Run the `backend-community` run config (or click the green arrow in the gutter on this line)  
    **Manually**: Move to the backend directory: `cd backend` then run `mvn spring-boot:run`. Alternatively you can start the `HangarApplication` class via your IDE.
 3. Install the frontend deps:  
-   **Using IntelliJ**: Right-click the package.json file in the frontend directory and click `Run 'pnpm install'` (or click the button in the `Update dependencies` toast)  
-   **Manually**: Move to the frontend directory: `cd frontend` then run `pnpm install`.
+   **Using IntelliJ**: Right-click the package.json file in the frontend directory and click `Run 'bun install'` (or click the button in the `Update dependencies` toast)<br>
+   **Manually**: Move to the frontend directory: `cd frontend` then run `bun install`.
 4. Start the frontend.  
    **Using Intellij**: Run the `frontend` run config (or click the green arrow in the gutter on this line)  
-   **Manually**: Move to the frontend directory: `cd frontend` then run `pnpm run dev`.
+   **Manually**: Move to the frontend directory: `cd frontend` then run `bun run dev`.
 5. After that, open https://localhost:3333, and if all went well, Hangar should be up and running.
 6. You can open https://localhost:3333/onboarding and create an admin account, or once you logged in, generate fake data.
 
@@ -100,7 +100,7 @@ Most of our current and future plans can be found in the [**Hangar Roadmap Proje
 the #development channel on the [Hangar Discord](https://discord.gg/zvrAEbvJ4a) to start discussing potential contributions and ideas. With Hangar being such a
 massive project, any contributions are welcome!
 
-Updating the frontend dependencies can be done best by running `npx npm-check -u` and going through the changelogs. Note that package.json might contain hints
+Updating the frontend dependencies can be done best by running `bunx npm-check -u` and going through the changelogs. Note that package.json might contain hints
 to which dependencies are broken.
 
 ## License

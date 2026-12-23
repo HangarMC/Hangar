@@ -2,5 +2,5 @@
 . "$(dirname "$0")/_/husky.sh"
 
 cd frontend
-#pnpm run lint:typecheck TODO uncomment when all tsc errors are fixed
-DEBUG=eslint:cli-engine pnpm lint-staged
+#bun run lint:typecheck TODO uncomment when all tsc errors are fixed
+DEBUG=eslint:cli-engine bun run lint-staged

@@ -42,27 +42,33 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v7
 
-      - name: Set up pnpm
-        uses: pnpm/action-setup@v6
-        with:
-          version: 11
-
       - name: Set up Node
         uses: actions/setup-node@v7
         with:
           node-version: 24
-          cache: pnpm
-          cache-dependency-path: frontend/pnpm-lock.yaml
+
+      - name: Set up Bun
+        uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: 1.5.0
+
+      - name: Cache Bun
+        uses: actions/cache@v6
+        with:
+          path: ~/.bun/install/cache
+          key: ${{ runner.os }}-bun-frontend-${{ hashFiles('frontend/bun.lock') }}
+          restore-keys: |
+            ${{ runner.os }}-bun-frontend-
 
       - name: Install dependencies
-        run: pnpm install --frozen-lockfile
+        run: bun install --frozen-lockfile
 
       - name: Lint
         run: |
-          pnpm lint:oxlint
-          pnpm lint:eslint
-          pnpm lint:prettier
-          pnpm lint:typecheck
+          bun run lint:oxlint
+          bun run lint:eslint
+          bun run lint:prettier
+          bun run lint:typecheck
 
       - name: Build frontend
-        run: pnpm build
+        run: bun run build

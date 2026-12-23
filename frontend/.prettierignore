@@ -3,7 +3,7 @@
 /dist/**
 /tests/unit/coverage/**
 **/.temp/**
-pnpm-lock.yaml
+bun.lock
 .vscode/**
 .idea/**
 .output/**

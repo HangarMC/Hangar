@@ -119,33 +119,40 @@ jobs:
       # </editor-fold>
 
       # <editor-fold desc="Build Frontend">
-      - name: Set up pnpm
+      - name: Set up Bun
         if: ${{ steps.vars.outputs.build_frontend == 'true' }}
-        uses: pnpm/action-setup@v6
+        uses: oven-sh/setup-bun@v2
         with:
-          version: 11
+          bun-version: 1.5.0
 
       - name: Set up Node
         if: ${{ steps.vars.outputs.build_frontend == 'true' }}
         uses: actions/setup-node@v7
         with:
           node-version: "24"
-          cache: "pnpm"
-          cache-dependency-path: "frontend/pnpm-lock.yaml"
+
+      - name: Cache Bun
+        if: ${{ steps.vars.outputs.build_frontend == 'true' }}
+        uses: actions/cache@v6
+        with:
+          path: ~/.bun/install/cache
+          key: ${{ runner.os }}-bun-frontend-${{ hashFiles('frontend/bun.lock') }}
+          restore-keys: |
+            ${{ runner.os }}-bun-frontend-
 
       - name: Install frontend deps
         if: ${{ steps.vars.outputs.build_frontend == 'true' }}
         working-directory: frontend
-        run: pnpm install --frozen-lockfile
+        run: bun install --frozen-lockfile
 
       - name: Lint frontend
         if: ${{ steps.vars.outputs.build_frontend == 'true' }}
         working-directory: frontend
         run: |
-          pnpm lint:oxlint
-          pnpm lint:eslint
-          pnpm lint:prettier
-          pnpm lint:typecheck
+          bun run lint:oxlint
+          bun run lint:eslint
+          bun run lint:prettier
+          bun run lint:typecheck
 
       - name: Sync forth and back with crowdin
         if: ${{ steps.vars.outputs.build_frontend == 'true' }}
@@ -168,11 +175,11 @@ jobs:
       - name: Build frontend (prod)
         if: ${{ steps.vars.outputs.build_frontend == 'true' && steps.vars.outputs.master_branch == 'true' }}
         working-directory: frontend
-        run: pnpm build
+        run: bun run build
       - name: Build frontend (staging)
         if: ${{ steps.vars.outputs.build_frontend == 'true' && steps.vars.outputs.staging_branch == 'true' }}
         working-directory: frontend
-        run: pnpm buildStaging
+        run: bun run buildStaging
       # </editor-fold>
 
       # <editor-fold desc="Deploy">
