@@ -15,13 +15,15 @@ record HealthReport(List<UnhealthyProject> staleProjects,
                     List<UnhealthyProject> nonPublicProjects,
                     List<FileSizeCheck> fileSizes,
                     List<JobTable> erroredJobs,
+                    List<JobTable> scheduledTasks,
                     OffsetDateTime generatedAt) {
 
     HealthReport(final List<UnhealthyProject> staleProjects,
                  final List<MissingFileCheck> missingFiles,
                  final List<UnhealthyProject> nonPublicProjects,
-                 final  List<FileSizeCheck> fileSizes,
+                 final List<FileSizeCheck> fileSizes,
                  final List<JobTable> erroredJobs,
+                 final List<JobTable> scheduledTasks,
                  final OffsetDateTime generatedAt) {
         this.generatedAt = generatedAt;
         this.staleProjects = staleProjects;
@@ -29,6 +31,7 @@ record HealthReport(List<UnhealthyProject> staleProjects,
         this.fileSizes = fileSizes;
         this.nonPublicProjects = nonPublicProjects;
         this.erroredJobs = Objects.requireNonNullElseGet(erroredJobs, ArrayList::new);
+        this.scheduledTasks = Objects.requireNonNullElseGet(scheduledTasks, ArrayList::new);
     }
 
     record PendingHealthReport(String queuedBy, String queuedAt, String status) {

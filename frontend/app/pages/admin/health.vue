@@ -16,6 +16,7 @@ const missingFiles = computed(() => report.value?.missingFiles || []);
 const staleProjects = computed(() => report.value?.staleProjects || []);
 const nonPublicProjects = computed(() => report.value?.nonPublicProjects || []);
 const erroredJobs = computed(() => report.value?.erroredJobs || []);
+const scheduledTasks = computed(() => report.value?.scheduledTasks || []);
 const fileSizes = computed(() => report.value?.fileSizes || []);
 const totalFileSize = computed(() => fileSizes.value.reduce((total, project) => total + project.totalSize, 0));
 
@@ -23,6 +24,7 @@ async function retryJob(jobId: number) {
   try {
     await useInternalApi("health/retry/" + jobId, "POST");
     useNotificationStore().success(i18n.t("health.jobRetryScheduled"));
+    await healthReportRefresh();
   } catch (err) {
     handleRequestError(err);
   }
@@ -181,7 +183,45 @@ useSeo(computed(() => ({ title: i18n.t("health.title"), route })));
         </div>
       </Card>
 
-      <Card flat padding="none" class="lg:col-span-2">
+      <Card flat padding="none">
+        <div class="flex items-center gap-2 border-b border-gray-300 px-4 py-3 dark:border-gray-700">
+          <h2 class="flex-grow text-lg font-bold">{{ i18n.t("health.scheduledTasks") }}</h2>
+          <Chip tone="neutral" class="tabular-nums">{{ scheduledTasks.length }}</Chip>
+        </div>
+        <ul v-if="scheduledTasks.length > 0" class="max-h-xs overflow-auto divide-y divide-gray-300 dark:divide-gray-700">
+          <li v-for="job in scheduledTasks" :key="job.id" class="px-4 py-3">
+            <details>
+              <summary class="flex list-none cursor-pointer items-center gap-3">
+                <span class="h-9 w-9 flex flex-shrink-0 items-center justify-center rounded-lg bg-sky-500/15 text-lg text-sky-500">
+                  <IconMdiClockOutline />
+                </span>
+                <span class="min-w-0 flex-1">
+                  <span class="font-semibold block">{{ job.jobProperties?.taskName ?? job.id }}</span>
+                  <span class="mt-0.5 text-xs text-gray-secondary">
+                    {{ i18n.t("health.jobState") }}: {{ job.state.value }},
+                    {{ i18n.t("health.jobLastUpdated") }}: <PrettyTime long short-relative :time="job.lastUpdated" />,
+                    {{ i18n.t("health.jobRetryAt") }}: <PrettyTime long short-relative :time="job.retryAt" />
+                  </span>
+                </span>
+                <IconMdiChevronDown class="details-chevron flex-shrink-0 text-gray-secondary transition-transform" />
+              </summary>
+              <div class="mt-3 flex flex-col items-start gap-2 pl-12 text-sm">
+                <div>{{ i18n.t("health.jobErrorDescriptor") }}: {{ job.lastErrorDescriptor || i18n.t("health.jobNoValue") }}</div>
+                <div>{{ i18n.t("health.jobLastError") }}: {{ job.lastError || i18n.t("health.jobNoValue") }}</div>
+                <Button variant="outline" tone="neutral" size="sm" :disabled="job.state.value === 'started'" @click="retryJob(job.id)">
+                  <IconMdiRefresh />
+                  {{ i18n.t("general.retry") }}
+                </Button>
+              </div>
+            </details>
+          </li>
+        </ul>
+        <div v-else class="flex flex-col items-center px-4 py-10 text-center">
+          <p class="text-gray-secondary">{{ i18n.t("health.empty") }}</p>
+        </div>
+      </Card>
+
+      <Card flat padding="none">
         <div class="flex items-center gap-2 border-b border-gray-300 px-4 py-3 dark:border-gray-700">
           <h2 class="flex-grow text-lg font-bold">{{ i18n.t("health.fileSizes") }}</h2>
           <span class="text-sm text-gray-secondary tabular-nums">{{ formatSize(totalFileSize) }}</span>

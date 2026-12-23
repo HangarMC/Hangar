@@ -5,7 +5,6 @@ import io.papermc.hangar.components.health.model.FileSizeCheck;
 import io.papermc.hangar.components.health.model.MissingFileCheck;
 import io.papermc.hangar.components.health.model.UnhealthyProject;
 import io.papermc.hangar.components.jobs.JobService;
-import io.papermc.hangar.components.jobs.db.JobTable;
 import io.papermc.hangar.db.customtypes.JSONB;
 import io.papermc.hangar.model.common.Platform;
 import io.papermc.hangar.service.internal.file.FileService;
@@ -97,7 +96,7 @@ class HealthService extends HangarComponent {
 
         final List<MissingFileCheck> missingFiles = this.getVersionsWithMissingFiles(healthReport);
         healthReport.setFinishedAt(OffsetDateTime.now());
-        healthReport.setReport(new JSONB(new HealthReport(staleProjects, missingFiles, nonPublicProjects, fileSizeChecks, null, OffsetDateTime.now())));
+        healthReport.setReport(new JSONB(new HealthReport(staleProjects, missingFiles, nonPublicProjects, fileSizeChecks, null, null, OffsetDateTime.now())));
         healthReport.setStatus("done");
         this.healthDAO.updateHealthReport(healthReport);
     }
@@ -121,8 +120,8 @@ class HealthService extends HangarComponent {
 
         if (healthReportTable.getFinishedAt() != null) {
             final HealthReport healthReport = healthReportTable.getReport().get(HealthReport.class);
-            final List<JobTable> erroredJobs = this.jobService.getErroredJobs();
-            healthReport.erroredJobs().addAll(erroredJobs);
+            healthReport.erroredJobs().addAll(this.jobService.getErroredJobs());
+            healthReport.scheduledTasks().addAll(this.jobService.getScheduledTasks());
             return new HealthReport.FinishedOrPendingHealthReport(healthReport, null);
         } else {
             final var pending = new HealthReport.PendingHealthReport(healthReportTable.getQueuedBy(), healthReportTable.getQueuedAt().toString(), healthReportTable.getStatus());

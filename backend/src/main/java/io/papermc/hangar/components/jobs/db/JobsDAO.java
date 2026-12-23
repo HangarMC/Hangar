@@ -16,6 +16,9 @@ public interface JobsDAO {
     @SqlQuery("SELECT * FROM jobs WHERE state = 'fatal_failure' OR (jobs.job_type = 'SCHEDULED_TASK' AND state = 'not_started' AND last_error_descriptor = 'exception') ORDER BY last_updated")
     List<JobTable> getErroredJobs();
 
+    @SqlQuery("SELECT * FROM jobs WHERE job_type = 'SCHEDULED_TASK' ORDER BY job_properties->>'taskName', id")
+    List<JobTable> getScheduledTasks();
+
     @Timestamped
     @SqlUpdate("INSERT INTO jobs (created_at, last_updated, retry_at, last_error, last_error_descriptor, state, job_type, job_properties) VALUES (:now, :lastUpdated, :retryAt, :lastError, :lastErrorDescriptor, :state, :jobType, :jobProperties)")
     void save(@BindBean JobTable job);

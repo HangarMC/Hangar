@@ -372,6 +372,7 @@ export interface GlobalNotificationTable {
 
 export interface HealthReport {
   erroredJobs: JobTable[];
+  scheduledTasks?: JobTable[];
   fileSizes: FileSizeCheck[];
   /** @format date-time */
   generatedAt: string;

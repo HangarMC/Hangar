@@ -71,6 +71,10 @@ public class JobService extends HangarComponent {
         return this.jobsDAO.getErroredJobs();
     }
 
+    public List<JobTable> getScheduledTasks() {
+        return this.jobsDAO.getScheduledTasks();
+    }
+
     public void schedule(final Job... jobs) {
         for (final Job job : jobs) {
             this.logger.info("Scheduling job: {}", job);
