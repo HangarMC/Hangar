@@ -18,6 +18,7 @@ import org.jdbi.v3.core.mapper.RowMapperFactory;
 import org.jdbi.v3.core.spi.JdbiPlugin;
 import org.jdbi.v3.jackson2.Jackson2Config;
 import org.jdbi.v3.jackson2.Jackson2Plugin;
+import org.jdbi.v3.opentelemetry.JdbiOpenTelemetryPlugin;
 import org.jdbi.v3.postgres.PostgresPlugin;
 import org.jdbi.v3.postgres.PostgresTypes;
 import org.jdbi.v3.sqlobject.SqlObjectPlugin;
@@ -43,6 +44,11 @@ public class JDBIConfig {
     @Bean
     public JdbiPlugin jacksonPlugin() {
         return new Jackson2Plugin();
+    }
+
+    @Bean
+    public JdbiPlugin openTelemetryPlugin() {
+        return new JdbiOpenTelemetryPlugin();
     }
 
     @Bean
