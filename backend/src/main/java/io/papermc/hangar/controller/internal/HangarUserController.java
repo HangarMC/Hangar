@@ -12,7 +12,6 @@ import io.papermc.hangar.model.api.requests.RequestPagination;
 import io.papermc.hangar.model.common.NamedPermission;
 import io.papermc.hangar.model.common.Prompt;
 import io.papermc.hangar.model.common.UnreadCount;
-import io.papermc.hangar.model.common.roles.Role;
 import io.papermc.hangar.model.db.OrganizationTable;
 import io.papermc.hangar.model.db.UserTable;
 import io.papermc.hangar.model.db.roles.ExtendedRoleTable;
@@ -215,12 +214,12 @@ public class HangarUserController extends HangarComponent {
     @ResponseStatus(HttpStatus.OK)
     @PermissionRequired(NamedPermission.EDIT_OWN_USER_SETTINGS)
     @PostMapping(value = "/users/{userName}/settings/avatar", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
-    public void changeAvatar(@PathVariable final String userName, @RequestParam final MultipartFile avatar) throws IOException {
+    public String changeAvatar(@PathVariable final String userName, @RequestParam final MultipartFile avatar) throws IOException {
         final UserTable table = this.userService.getUserTable(userName);
         if (table == null) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Unknown org " + userName);
         }
-        this.avatarService.changeUserAvatar(table, avatar.getBytes());
+        return this.avatarService.changeUserAvatar(table, avatar.getBytes());
     }
 
     // @el(userName: String)

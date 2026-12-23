@@ -210,12 +210,12 @@ public class OrganizationController extends HangarComponent {
     @RateLimit(overdraft = 5, refillTokens = 1, refillSeconds = 60)
     @PermissionRequired(type = PermissionType.ORGANIZATION, perms = NamedPermission.EDIT_SUBJECT_SETTINGS, args = "{#org}")
     @PostMapping(value = "/org/{org}/settings/avatar", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
-    public void changeAvatar(@PathVariable final OrganizationTable org, @RequestParam final MultipartFile avatar) throws IOException {
+    public String changeAvatar(@PathVariable final OrganizationTable org, @RequestParam final MultipartFile avatar) throws IOException {
         final UserTable userTable = this.userService.getUserTable(org.getUserId());
         if (userTable == null) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Unknown org user " + org.getName() + " (" + org.getUserId() + ")");
         }
-        this.avatarService.changeUserAvatar(userTable, avatar.getBytes());
+        return this.avatarService.changeUserAvatar(userTable, avatar.getBytes());
     }
 
     @Anyone

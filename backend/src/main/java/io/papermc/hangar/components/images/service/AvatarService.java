@@ -127,10 +127,11 @@ public class AvatarService extends HangarComponent {
     /*
      * change methods
      */
-    public void changeUserAvatar(final UserTable user, final byte[] avatar) throws IOException {
+    public String changeUserAvatar(final UserTable user, final byte[] avatar) throws IOException {
         final String newUrl = this.changeAvatar(USER, user.getUuid().toString(), avatar);
         user.setAvatarUrl(newUrl);
         this.userService.updateUser(user);
+        return newUrl;
     }
 
     @Transactional

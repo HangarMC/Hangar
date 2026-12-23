@@ -1,7 +1,7 @@
 <template>
   <Modal ref="modal" :title="title" window-classes="w-125" @open="openModal">
     <template #activator="{ on }">
-      <slot name="activator" :on="on">
+      <slot name="activator" :on="on" :avatarSrc="avatarSrc">
         <Button v-bind="$attrs" @click.prevent="on.click">{{ title }}</Button>
       </slot>
     </template>
@@ -74,8 +74,8 @@
 </template>
 
 <script lang="ts" setup>
-import { Cropper } from "vue-advanced-cropper";
 import type { CropperResult } from "vue-advanced-cropper";
+import { Cropper } from "vue-advanced-cropper";
 
 import "vue-advanced-cropper/dist/style.css";
 
@@ -100,6 +100,14 @@ const props = withDefaults(
 );
 
 const title = computed(() => props.title ?? t("organization.settings.changeAvatar"));
+
+const avatarSrc = ref<string | undefined>(props.avatar);
+watch(
+  () => props.avatar,
+  (newValue) => {
+    avatarSrc.value = newValue;
+  }
+);
 
 const v = useVuelidate({ $stopPropagation: true });
 const selectedFile = ref<File>();
@@ -175,9 +183,9 @@ watch(selectedFile, (newValue) => {
 });
 
 async function openModal() {
-  if (isDefaultAvatar(props.avatar)) return;
+  if (isDefaultAvatar(avatarSrc.value)) return;
   try {
-    const response = await fetch(props.avatar, { cache: "no-cache" });
+    const response = await fetch(avatarSrc.value!, { cache: "no-cache" });
     const data = await response.blob();
     reader?.readAsDataURL(data);
   } catch (err) {
@@ -207,15 +215,13 @@ async function save() {
 
   loading.save = true;
   try {
-    await useInternalApi(props.action, "POST", form, { timeout: 10_000 });
-
-    window.location.reload();
+    avatarSrc.value = await useInternalApi<string>(props.action, "POST", form, { timeout: 10_000 });
   } catch (err) {
     handleRequestError(err, "Error while saving avatar");
-    reset();
-    modal.value?.close();
-    loading.save = false;
   }
+  reset();
+  modal.value?.close();
+  loading.save = false;
 }
 
 async function resetToDefault() {
@@ -224,13 +230,13 @@ async function resetToDefault() {
   try {
     await useInternalApi(props.resetAction, "POST");
 
-    window.location.reload();
+    avatarSrc.value = undefined;
   } catch (err) {
     handleRequestError(err, "Error while resetting avatar");
-    reset();
-    modal.value?.close();
-    loading.reset = false;
   }
+  reset();
+  modal.value?.close();
+  loading.reset = false;
 }
 
 function reset() {
