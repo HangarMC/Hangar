@@ -34,7 +34,7 @@ Fork the project and pull it in your IDE.
 
 * Docker is required in order to run the PostgreSQL database, the MeiliSearch engine and the dummy email server
 * Java 25 or higher
-* [Bun](https://bun.sh/docs/installation) (v1.4.5) and [Node.js](https://nodejs.org) (v24 or higher)
+* [Bun](https://bun.sh/docs/installation) (v1.5.0 or higher for aot)
 * mvn
 * git
 * we strongly recommend using IntelliJ IDEA (Ultimate) as your IDE
