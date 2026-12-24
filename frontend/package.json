@@ -7,6 +7,7 @@
   "type": "module",
   "scripts": {
     "build": "nuxt build --dotenv .config/prod.env",
+    "buildAot": "HANGAR_AOT=true bun run build && bun compile .output/server/index.mjs --aot-allow-code-from-disk --outfile .output/server/hangar",
     "buildStaging": "nuxt build --dotenv .config/staging.env",
     "buildLocal": "nuxt build --dotenv .config/local.env",
     "dev": "nuxt dev --https --no-tui --port 3333 --dotenv .config/local.env",

@@ -1,3 +1,4 @@
+import { fileURLToPath } from "node:url";
 import IconsResolver from "unplugin-icons/resolver";
 // import EslintPlugin from "vite-plugin-eslint";
 import Components from "unplugin-vue-components/vite";
@@ -6,6 +7,8 @@ import devtoolsJson from "vite-plugin-devtools-json";
 
 // noinspection ES6PreferShortImport
 import { loadLocales } from "./app/i18n/i18n-util";
+
+const isAot = process.env.HANGAR_AOT === "true";
 
 // https://v3.nuxtjs.org/api/configuration/nuxt.config
 export default defineNuxtConfig({
@@ -166,9 +169,19 @@ export default defineNuxtConfig({
     preset: "bun",
     compressPublicAssets: true,
     timing: false,
+    ...(isAot && {
+      noExternals: true,
+      inlineDynamicImports: true,
+      serveStatic: "inline" as const,
+      // Keep jsdom's optional native dependencies out of Nitro's bundle.
+      rollupConfig: { external: ["jsdom"] },
+      // Nitro's debug shim breaks CommonJS consumers when bundled.
+      alias: { debug: fileURLToPath(import.meta.resolve("debug")) },
+    }),
   },
   sourcemap: {
-    server: true,
+    // Inlining the Nitro server produces conflicting source maps.
+    server: !isAot,
     client: true,
   },
   vue: {
