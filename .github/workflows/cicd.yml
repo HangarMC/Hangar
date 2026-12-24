@@ -149,9 +149,9 @@ jobs:
         if: ${{ steps.vars.outputs.build_frontend == 'true' }}
         working-directory: frontend
         run: |
-          bun run lint:oxlint
-          bun run lint:eslint
-          bun run lint:prettier
+          bun run lint:oxlint:check
+          bun run lint:eslint:check
+          bun run lint:oxfmt:check
           bun run lint:typecheck
 
       - name: Sync forth and back with crowdin

@@ -70,7 +70,7 @@ Every user-facing string goes through `t("…")`. Add keys to `app/i18n/locales/
 ## Before finishing
 
 ```bash
-bun run lint:eslint && bun run lint:prettier && bun run lint:typecheck
+bun run lint:eslint && bun run lint:oxfmt && bun run lint:typecheck
 ```
 
 ## Comments

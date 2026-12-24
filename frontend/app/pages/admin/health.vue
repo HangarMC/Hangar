@@ -156,13 +156,13 @@ useSeo(computed(() => ({ title: i18n.t("health.title"), route })));
           <li v-for="job in erroredJobs" :key="job.jobType + new Date(job.lastUpdated).toISOString()" class="px-4 py-3">
             <details>
               <summary class="flex list-none cursor-pointer items-center gap-3">
-                <div class="h-9 w-9 flex flex-shrink-0 items-center justify-center rounded-lg bg-red-500/15 text-lg text-red-500">
+                <span class="h-9 w-9 flex flex-shrink-0 items-center justify-center rounded-lg bg-red-500/15 text-lg text-red-500">
                   <IconMdiAlertCircleOutline />
-                </div>
-                <div class="min-w-0 flex-1">
-                  <div class="font-semibold">{{ job.jobType }}</div>
-                  <div class="mt-0.5 text-xs text-gray-secondary">{{ job.lastErrorDescriptor }} &middot; {{ i18n.d(job.lastUpdated, "time") }}</div>
-                </div>
+                </span>
+                <span class="min-w-0 flex-1">
+                  <span class="font-semibold block">{{ job.jobType }}</span>
+                  <span class="mt-0.5 text-xs text-gray-secondary">{{ job.lastErrorDescriptor }} &middot; {{ i18n.d(job.lastUpdated, "time") }}</span>
+                </span>
                 <IconMdiChevronDown class="details-chevron flex-shrink-0 text-gray-secondary transition-transform" />
               </summary>
               <div class="mt-3 flex flex-col items-start gap-2 pl-12">
@@ -197,10 +197,10 @@ useSeo(computed(() => ({ title: i18n.t("health.title"), route })));
                 </span>
                 <span class="min-w-0 flex-1">
                   <span class="font-semibold block">{{ job.jobProperties?.taskName ?? job.id }}</span>
-                  <span class="mt-0.5 text-xs text-gray-secondary">
-                    {{ i18n.t("health.jobState") }}: {{ job.state.value }},
-                    {{ i18n.t("health.jobLastUpdated") }}: <PrettyTime long short-relative :time="job.lastUpdated" />,
-                    {{ i18n.t("health.jobRetryAt") }}: <PrettyTime long short-relative :time="job.retryAt" />
+                  <span class="mt-0.5 text-xs text-gray-secondary flex gap-1">
+                    <span>{{ i18n.t("health.jobState") }}: {{ job.state.value }},</span>
+                    <span>{{ i18n.t("health.jobLastUpdated") }}: <PrettyTime long short-relative :time="job.lastUpdated" />,</span>
+                    <span>{{ i18n.t("health.jobRetryAt") }}: <PrettyTime long short-relative :time="job.retryAt" /></span>
                   </span>
                 </span>
                 <IconMdiChevronDown class="details-chevron flex-shrink-0 text-gray-secondary transition-transform" />

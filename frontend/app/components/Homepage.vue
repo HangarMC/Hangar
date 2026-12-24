@@ -24,7 +24,7 @@ const sorters = [
 ];
 
 const toArray = (input: LocationQueryValue | LocationQueryValue[] | undefined): string[] =>
-  Array.isArray(input) ? (input as string[]) : (input ? [input!] : []);
+  Array.isArray(input) ? (input as string[]) : input ? [input!] : [];
 
 function filtersFromQuery() {
   return {

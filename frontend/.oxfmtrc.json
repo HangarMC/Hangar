@@ -1,0 +1,23 @@
+{
+  "$schema": "./node_modules/oxfmt/configuration_schema.json",
+  "tabWidth": 2,
+  "semi": true,
+  "singleQuote": false,
+  "printWidth": 160,
+  "arrowParens": "always",
+  "trailingComma": "es5",
+  "sortPackageJson": false,
+  "ignorePatterns": [
+    "/node_modules/**",
+    "/.cache/**",
+    "/dist/**",
+    "/tests/unit/coverage/**",
+    "**/.temp/**",
+    "bun.lock",
+    ".vscode/**",
+    ".idea/**",
+    ".output/**",
+    ".nuxt/**",
+    ".unlighthouse"
+  ]
+}

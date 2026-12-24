@@ -111,6 +111,7 @@ export default defineNuxtConfig({
     optimizeDeps: {
       include: [
         "@headlessui/vue",
+        "@vue/devtools-core",
         "@vuelidate/core",
         "@vuelidate/validators",
         "accept-language-parser", // CJS
@@ -124,7 +125,7 @@ export default defineNuxtConfig({
         "lodash-es",
         "marked",
         "marked-alert",
-        "marked-extended-tables",
+        "marked-extended-tables", // CJS
         "marked-linkify-it",
         "nprogress", // CJS
         "prismjs", // CJS
@@ -162,7 +163,7 @@ export default defineNuxtConfig({
     },
   },
   nitro: {
-    preset: "node_server",
+    preset: "bun",
     compressPublicAssets: true,
     timing: false,
   },

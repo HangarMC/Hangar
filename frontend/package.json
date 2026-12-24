@@ -13,20 +13,22 @@
     "devStaging": "nuxt dev --https --no-tui --port 3333 --dotenv .config/localStaging.env",
     "generate": "nuxt generate",
     "preview": "bun --import=./.output/server/sentry.server.config.mjs --env-file=./.config/local.env run ./.output/server/index.mjs",
-    "previewNode": "node ./.output/server/index.mjs",
-    "previewNuxt": "nuxt preview --dotenv=./.config/local.env ",
+    "previewNuxt": "nuxt preview --dotenv=./.config/local.env",
     "previewBuild": "nuxt build && nuxt preview",
-    "lint:eslint": "eslint . --fix",
-    "lint:prettier": "prettier --list-different -w .",
     "lint:oxlint": "oxlint -c .oxlint.json --import-plugin --fix",
+    "lint:oxlint:check": "oxlint -c .oxlint.json --import-plugin",
+    "lint:eslint": "eslint . --fix",
+    "lint:eslint:check": "eslint .",
+    "lint:oxfmt": "oxfmt",
+    "lint:oxfmt:check": "oxfmt --check",
     "lint:typecheck": "nuxt typecheck",
     "prepare": "nuxt prepare && cd .. && husky install frontend/.husky"
   },
   "lint-staged": {
     "*.{ts,js,vue,html}": [
-      "oxlint --fix",
-      "prettier -c",
-      "eslint"
+      "bun run lint:oxlint",
+      "bun run lint:eslint",
+      "bun run lint:oxfmt"
     ]
   },
   "dependencies": {
@@ -104,8 +106,8 @@
     "husky": "9.1.7",
     "lint-staged": "17.7.0",
     "nuxt": "4.7.1",
+    "oxfmt": "0.84.0",
     "oxlint": "1.97.0",
-    "prettier": "3.10.2",
     "sass": "1.109.0",
     "typescript": "6.0.3",
     "ufo": "1.6.4",

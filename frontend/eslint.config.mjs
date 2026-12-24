@@ -27,6 +27,9 @@ export default withNuxt()
       // unicorn
       "unicorn/filename-case": "off",
       "unicorn/prevent-abbreviations": "off",
+      // Oxfmt removes nested-ternary parentheses and lowercases hexadecimal digits.
+      "unicorn/no-nested-ternary": "off",
+      "unicorn/number-literal-case": "off",
       "unicorn/catch-error-name": [
         "error",
         {

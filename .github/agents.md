@@ -70,7 +70,7 @@ cd docker && docker-compose -f dev.yml up -d   # Postgres :5432, MeiliSearch :77
 cd backend  && mvn spring-boot:run             # :8080          (mvn test for tests)
 cd frontend && bun run dev                     # :3333, hot reload -- bun run devStaging needs no local backend
 
-cd frontend && bun run lint:eslint && bun run lint:prettier && bun run lint:typecheck   # before finishing
+cd frontend && bun run lint:eslint && bun run lint:oxfmt && bun run lint:typecheck   # before finishing
 ```
 
 IntelliJ run configurations for all of the above live in `.run/`.

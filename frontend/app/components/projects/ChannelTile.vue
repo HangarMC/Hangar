@@ -11,7 +11,8 @@ withDefaults(
 <template>
   <Tooltip class="flex-shrink-0">
     <template #content>
-      {{ channel.name }}<template v-if="channel.description"> — {{ channel.description }}</template>
+      {{ channel.name }}
+      <template v-if="channel.description"> — {{ channel.description }}</template>
     </template>
     <span
       class="channel-tile flex items-center justify-center rounded-md font-bold"

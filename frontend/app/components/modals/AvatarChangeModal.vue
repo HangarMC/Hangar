@@ -1,7 +1,7 @@
 <template>
   <Modal ref="modal" :title="title" window-classes="w-125" @open="openModal">
     <template #activator="{ on }">
-      <slot name="activator" :on="on" :avatarSrc="avatarSrc">
+      <slot name="activator" :on="on" :avatar-src="avatarSrc">
         <Button v-bind="$attrs" @click.prevent="on.click">{{ title }}</Button>
       </slot>
     </template>
