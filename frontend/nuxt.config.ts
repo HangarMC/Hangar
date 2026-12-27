@@ -179,6 +179,14 @@ export default defineNuxtConfig({
       alias: { debug: fileURLToPath(import.meta.resolve("debug")) },
     }),
   },
+  hooks: {
+    "nitro:init"(nitro) {
+      if (nitro.options.preset === "bun") {
+        // Bun resolves Node exports, but Nitro's Bun preset also traces worker exports.
+        nitro.options.exportConditions = nitro.options.exportConditions?.filter((condition) => condition !== "worker");
+      }
+    },
+  },
   sourcemap: {
     // Inlining the Nitro server produces conflicting source maps.
     server: !isAot,

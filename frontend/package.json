@@ -13,7 +13,7 @@
     "dev": "nuxt dev --https --no-tui --port 3333 --dotenv .config/local.env",
     "devStaging": "nuxt dev --https --no-tui --port 3333 --dotenv .config/localStaging.env",
     "generate": "nuxt generate",
-    "preview": "bun --import=./.output/server/sentry.server.config.mjs --env-file=./.config/local.env run ./.output/server/index.mjs",
+    "preview": "bun --env-file=./.config/local.env run ./.output/server/index.mjs",
     "previewNuxt": "nuxt preview --dotenv=./.config/local.env",
     "previewBuild": "nuxt build && nuxt preview",
     "lint:oxlint": "oxlint -c .oxlint.json --import-plugin --fix",
