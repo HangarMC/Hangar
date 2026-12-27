@@ -32,9 +32,8 @@ public class ImageProxyService {
      * mess with our domain (cookies) or weaken the CSP the controller sets itself.
      */
     private static final Set<String> SKIPPED_RESPONSE_HEADERS = Set.of(
-        HttpHeaders.CONNECTION, "keep-alive", HttpHeaders.PROXY_AUTHENTICATE, HttpHeaders.PROXY_AUTHORIZATION,
-        HttpHeaders.TE, HttpHeaders.TRAILER, HttpHeaders.TRANSFER_ENCODING, HttpHeaders.UPGRADE,
-        HttpHeaders.SET_COOKIE, "content-security-policy"
+        "connection", "keep-alive", "proxy-authenticate", "proxy-authorization", "te", "trailer",
+        "transfer-encoding", "upgrade", "set-cookie", "content-security-policy"
     );
 
     private final CloseableHttpClient httpClient;
