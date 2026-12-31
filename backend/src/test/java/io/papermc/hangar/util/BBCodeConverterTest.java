@@ -5,6 +5,7 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.Timeout;
 
 class BBCodeConverterTest {
 
@@ -192,6 +193,12 @@ class BBCodeConverterTest {
     }
 
     @Test
+    void testBoldWithReplacementCharacters() {
+        final String result = this.converter.convertToMarkdown("[B]$5 for C:\\temp[/B]");
+        Assertions.assertEquals("**$5 for C:\\temp**", result);
+    }
+
+    @Test
     void testBoldList() {
         final String input = """
                 [LIST]
@@ -207,5 +214,22 @@ class BBCodeConverterTest {
                 * **bold** not""";
         final String result = this.converter.convertToMarkdown(input);
         Assertions.assertEquals(expected, result);
+    }
+
+    @Test
+    @Timeout(1)
+    void testQuadraticBacktracking() {
+        final String input = "**" + "x".repeat(39998);
+        final String expected = "**" + "x".repeat(39998);
+        final String result = this.converter.convertToMarkdown(input);
+        Assertions.assertEquals(expected, result);
+    }
+
+    @Test
+    @Timeout(1)
+    void testQuadraticBacktrackingHeadline() {
+        final String input = "x".repeat(39999) + "#";
+        final String result = this.converter.convertToMarkdown(input);
+        Assertions.assertEquals(input, result);
     }
 }
