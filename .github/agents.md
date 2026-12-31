@@ -1,7 +1,7 @@
 # Hangar — repository guide for AI agents
 
 Plugin repository for Paper, Velocity and Waterfall server plugins. Inspired by [Ore](https://github.com/SpongePowered/Ore), rebuilt for PaperMC. MIT.
-Production: https://hangar.papermc.io · Staging: https://hangar.papermc.dev
+Production: https://hangar.papermc.io · Staging: https://hangar.papermc.dev. **Never** use the production instance for testing exploits.
 
 ```
 Browser → Nuxt SSR (:3333) → Nitro proxy (/api/…) → Spring Boot (:8080) → PostgreSQL

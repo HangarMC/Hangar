@@ -24,6 +24,7 @@ public class ApplicationController extends HangarComponent {
             Expires: 2027-01-01T00:00:00.000Z
             Preferred-Languages: en,de
             Canonical: https://hangar.papermc.io/security.txt
+            Policy: https://github.com/HangarMC/Hangar/blob/staging/SECURITY.md
             """;
     }
 
