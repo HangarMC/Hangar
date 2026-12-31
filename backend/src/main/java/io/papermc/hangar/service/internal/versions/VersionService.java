@@ -163,6 +163,14 @@ public class VersionService extends HangarComponent {
         return this.projectVersionVisibilityService.checkVisibility(this.projectVersionsDAO.getProjectVersionTableWithProjectId(projectId, versionString));
     }
 
+    public ProjectVersionTable requireProjectVersion(final long projectId, final long versionId) {
+        final ProjectVersionTable version = this.projectVersionVisibilityService.checkVisibility(this.projectVersionsDAO.getProjectVersionTable(projectId, versionId));
+        if (version == null) {
+            throw new HangarApiException(HttpStatus.NOT_FOUND);
+        }
+        return version;
+    }
+
     public @Nullable ProjectVersionTable getProjectVersionTable(final String slug, final String versionString) {
         return this.projectVersionVisibilityService.checkVisibility(this.projectVersionsDAO.getProjectVersionTableWithProjectSlug(slug, versionString));
     }
@@ -172,15 +180,14 @@ public class VersionService extends HangarComponent {
     }
 
     @Transactional
-    public void softDeleteVersion(final long projectId, final ProjectVersionTable pvt, final String comment) {
+    public void softDeleteVersion(final ProjectTable project, final ProjectVersionTable pvt, final String comment) {
         if (pvt.getVisibility() == Visibility.SOFTDELETE) {
             return;
         }
 
-        final ProjectTable project = this.projectsDAO.getById(projectId);
-        final List<ProjectVersionTable> projectVersionTables = this.projectVersionsDAO.getProjectVersions(projectId);
-        if (project != null && project.getVisibility() == Visibility.PUBLIC && projectVersionTables.stream().filter(pv -> pv.getVisibility() == Visibility.PUBLIC).count() <= 1 && pvt.getVisibility() == Visibility.PUBLIC) {
-            this.projectVisibilityService.changeVisibility(projectId, Visibility.NEW, "Visibility reset to new because no public version exists");
+        final List<ProjectVersionTable> projectVersionTables = this.projectVersionsDAO.getProjectVersions(project.getId());
+        if (project.getVisibility() == Visibility.PUBLIC && projectVersionTables.stream().filter(pv -> pv.getVisibility() == Visibility.PUBLIC).count() <= 1 && pvt.getVisibility() == Visibility.PUBLIC) {
+            this.projectVisibilityService.changeVisibility(project, Visibility.NEW, "Visibility reset to new because no public version exists");
         }
 
         // Append deletion suffix to allow creation of a new version under the same name
@@ -197,7 +204,7 @@ public class VersionService extends HangarComponent {
 
         final Visibility oldVisibility = pvt.getVisibility();
         this.projectVersionVisibilityService.changeVisibility(pvt, Visibility.SOFTDELETE, comment);
-        this.actionLogger.version(LogAction.VERSION_DELETED.create(VersionContext.of(projectId, pvt.getId()), "Soft Delete: " + comment, oldVisibility.getTitle()));
+        this.actionLogger.version(LogAction.VERSION_DELETED.create(VersionContext.of(project.getId(), pvt.getId()), "Soft Delete: " + comment, oldVisibility.getTitle()));
         this.renameVersion(pvt, pvt.getVersionString() + ProjectFactory.SOFT_DELETION_SUFFIX + deletedId);
     }
 
@@ -249,11 +256,7 @@ public class VersionService extends HangarComponent {
         this.indexService.updateVersion(pvt.getVersionId());
     }
 
-    public void trackDownload(final long versionId, final Platform platform) {
-        final ProjectVersionTable pvt = this.projectVersionsDAO.getProjectVersionTable(versionId);
-        if (pvt == null) {
-            throw new HangarApiException(HttpStatus.NOT_FOUND);
-        }
+    public void trackDownload(final ProjectVersionTable pvt, final Platform platform) {
         this.statService.addVersionDownload(pvt, platform);
     }
 }

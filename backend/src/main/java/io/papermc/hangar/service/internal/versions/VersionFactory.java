@@ -118,12 +118,7 @@ public class VersionFactory extends HangarComponent {
     }
 
     @Transactional
-    public PendingVersion createPendingVersion(final long projectId, final List<MultipartFileOrUrl> data, final List<MultipartFile> files, final String channel, final boolean prefillDependencies) {
-        final ProjectTable projectTable = this.projectService.getProjectTable(projectId);
-        if (projectTable == null) {
-            throw new HangarApiException(HttpStatus.NOT_FOUND, "Project not found");
-        }
-
+    public PendingVersion createPendingVersion(final ProjectTable projectTable, final List<MultipartFileOrUrl> data, final List<MultipartFile> files, final String channel, final boolean prefillDependencies) {
         final Map<Platform, Set<PluginDependency>> pluginDependencies = new EnumMap<>(Platform.class);
         final Map<Platform, SortedSet<String>> platformDependencies = new EnumMap<>(Platform.class);
         final List<PendingVersionFile> pendingFiles = new ArrayList<>();
@@ -249,7 +244,7 @@ public class VersionFactory extends HangarComponent {
     }
 
     @Transactional
-    public ProjectVersionTable publishPendingVersion(final long projectId, final PendingVersion pendingVersion) {
+    public ProjectVersionTable publishPendingVersion(final ProjectTable projectTable, final PendingVersion pendingVersion) {
         // basic validation
         if (!this.validationService.isValidVersionName(pendingVersion.getVersionString())) {
             throw new HangarApiException(HttpStatus.BAD_REQUEST, "version.new.error.invalidName");
@@ -257,14 +252,8 @@ public class VersionFactory extends HangarComponent {
         if (pendingVersion.getPluginDependencies().values().stream().anyMatch(pluginDependencies -> pluginDependencies.size() > this.config.projects().maxDependencies())) {
             throw new HangarApiException(HttpStatus.BAD_REQUEST, "version.new.error.tooManyDependencies");
         }
-        if (this.exists(projectId, pendingVersion.getVersionString())) {
+        if (this.exists(projectTable.getId(), pendingVersion.getVersionString())) {
             throw new HangarApiException(HttpStatus.BAD_REQUEST, "version.new.error.duplicateNameAndPlatform");
-        }
-
-        // get project
-        final ProjectTable projectTable = this.projectService.getProjectTable(projectId);
-        if (projectTable == null) {
-            throw new HangarApiException(HttpStatus.BAD_REQUEST, "Project not found");
         }
 
         // verify that all platform files exist and that platform dependencies are set up correctly
@@ -275,20 +264,24 @@ public class VersionFactory extends HangarComponent {
         final String versionDir = this.projectFiles.getVersionDir(projectTable.getOwnerName(), projectTable.getSlug(), pendingVersion.getVersionString());
         try {
             // find channel
-            ProjectChannelTable projectChannelTable = this.channelService.getProjectChannel(projectId, pendingVersion.getChannelName());
+            ProjectChannelTable projectChannelTable = this.channelService.getProjectChannel(projectTable.getId(), pendingVersion.getChannelName());
             if (projectChannelTable == null) {
                 if (pendingVersion.getChannelColor() == null) {
                     throw new HangarApiException("version.new.error.channel.noColor");
                 }
 
-                projectChannelTable = this.channelService.createProjectChannel(pendingVersion.getChannelName(), pendingVersion.getChannelDescription(), pendingVersion.getChannelColor(), projectId, pendingVersion.getChannelFlags().stream().filter(ChannelFlag::isEditable).collect(Collectors.toSet()));
+                projectChannelTable = this.channelService.createProjectChannel(pendingVersion.getChannelName(),
+                    pendingVersion.getChannelDescription(),
+                    pendingVersion.getChannelColor(),
+                    projectTable.getId(),
+                    pendingVersion.getChannelFlags().stream().filter(ChannelFlag::isEditable).collect(Collectors.toSet()));
             }
 
             // insert version
             projectVersionTable = this.projectVersionsDAO.insert(new ProjectVersionTable(
                 pendingVersion.getVersionString(),
                 pendingVersion.getDescription(),
-                projectId,
+                projectTable.getId(),
                 projectChannelTable.getId(),
                 this.getHangarPrincipal().getUserId(),
                 pendingVersion.getPlatformDependencies()
@@ -306,7 +299,7 @@ public class VersionFactory extends HangarComponent {
             // Insert download data
             this.downloadsDAO.insertDownloads(downloadsTables);
 
-            this.actionLogger.version(LogAction.VERSION_CREATED.create(VersionContext.of(projectId, projectVersionTable.getId()), "published", ""));
+            this.actionLogger.version(LogAction.VERSION_CREATED.create(VersionContext.of(projectTable.getId(), projectVersionTable.getId()), "published", ""));
 
             // change visibility
             final boolean firstPublish = projectTable.getVisibility() == Visibility.NEW;

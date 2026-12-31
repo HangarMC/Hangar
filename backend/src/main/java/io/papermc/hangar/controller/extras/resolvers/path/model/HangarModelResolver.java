@@ -57,7 +57,7 @@ public abstract class HangarModelResolver<M> extends AbstractNamedValueMethodArg
                 }
                 return null;
             }
-            return this.handleValue(this.resolveParameter(param, request), param, name, "path variable", pathVariable.required());
+            return this.handleValue(this.resolveParameter(param, request, name), param, name, "path variable", pathVariable.required());
         }
         final RequestParam requestParam = parameter.getParameterAnnotation(RequestParam.class);
         if (requestParam != null) {
@@ -69,7 +69,7 @@ public abstract class HangarModelResolver<M> extends AbstractNamedValueMethodArg
                 return null;
             }
             Assert.state(paramArray.length == 1, "Expected single value for parameter '" + name + "' but got " + paramArray.length);
-            return this.handleValue(this.resolveParameter(paramArray[0], request), paramArray[0], name, "request param", requestParam.required());
+            return this.handleValue(this.resolveParameter(paramArray[0], request, name), paramArray[0], name, "request param", requestParam.required());
         }
         return null;
     }
@@ -83,6 +83,10 @@ public abstract class HangarModelResolver<M> extends AbstractNamedValueMethodArg
 
     protected boolean supportsId(final NativeWebRequest request) {
         return !"false".equals(request.getParameter("resolveId"));
+    }
+
+    protected M resolveParameter(final @NotNull String param, final NativeWebRequest request, final String name) {
+        return this.resolveParameter(param, request);
     }
 
     protected abstract M resolveParameter(@NotNull String param, NativeWebRequest request);

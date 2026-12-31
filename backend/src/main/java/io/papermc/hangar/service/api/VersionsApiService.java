@@ -60,9 +60,9 @@ public class VersionsApiService extends HangarComponent {
         this.matchVersionRanges(versionUpload.getPlatformDependencies());
 
         // TODO Do the upload in one step
-        final PendingVersion preparedPendingVersion = this.versionFactory.createPendingVersion(project.getId(), versionUpload.getFiles(), files, versionUpload.getChannel(), false);
+        final PendingVersion preparedPendingVersion = this.versionFactory.createPendingVersion(project, versionUpload.getFiles(), files, versionUpload.getChannel(), false);
         final PendingVersion pendingVersion = versionUpload.toPendingVersion(preparedPendingVersion.getFiles());
-        this.versionFactory.publishPendingVersion(project.getId(), pendingVersion);
+        this.versionFactory.publishPendingVersion(project, pendingVersion);
         return new UploadedVersion(this.config.baseUrl() + "/" + project.getOwnerName() + "/" + project.getSlug() + "/versions/" + pendingVersion.getVersionString());
     }
 

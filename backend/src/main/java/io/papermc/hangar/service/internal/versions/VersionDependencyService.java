@@ -44,15 +44,12 @@ public class VersionDependencyService extends HangarComponent {
     }
 
     @Transactional
-    public void updateVersionPlatformVersions(final long projectId, final long versionId, final UpdatePlatformVersions form) {
+    public void updateVersionPlatformVersions(final ProjectVersionTable version, final UpdatePlatformVersions form) {
+        final long projectId = version.getProjectId();
+        final long versionId = version.getId();
         final Set<String> versionsForPlatform = new HashSet<>(this.platformService.getFullVersionsForPlatform(form.platform()));
         if (!versionsForPlatform.containsAll(form.versions())) {
             throw new HangarApiException("version.new.error.invalidPlatformVersionList", form.versions());
-        }
-
-        final ProjectVersionTable version = this.projectVersionsDAO.getProjectVersionTable(versionId);
-        if (version == null) {
-            throw new HangarApiException(HttpStatus.NOT_FOUND);
         }
 
         final Set<String> toBeRemoved = new HashSet<>();
@@ -86,7 +83,9 @@ public class VersionDependencyService extends HangarComponent {
     }
 
     @Transactional
-    public void updateVersionPluginDependencies(final long projectId, final long versionId, final UpdatePluginDependencies form) {
+    public void updateVersionPluginDependencies(final ProjectVersionTable version, final UpdatePluginDependencies form) {
+        final long projectId = version.getProjectId();
+        final long versionId = version.getId();
         if (form.getPluginDependencies().size() > this.config.projects().maxDependencies()) {
             throw new HangarApiException(HttpStatus.BAD_REQUEST, "version.new.error.tooManyDependencies");
         }

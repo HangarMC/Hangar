@@ -33,6 +33,9 @@ public interface ProjectVersionsDAO {
     @SqlQuery("SELECT * FROM project_versions pv WHERE pv.id = :versionId")
     ProjectVersionTable getProjectVersionTable(long versionId);
 
+    @SqlQuery("SELECT * FROM project_versions WHERE project_id = :projectId AND id = :versionId")
+    ProjectVersionTable getProjectVersionTable(long projectId, long versionId);
+
     @SqlQuery("SELECT * FROM project_versions WHERE project_id = :projectId")
     List<ProjectVersionTable> getProjectVersions(long projectId);
 

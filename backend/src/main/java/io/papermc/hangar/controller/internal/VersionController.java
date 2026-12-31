@@ -47,7 +47,7 @@ import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.multipart.MultipartFile;
 
-// @el(projectId: long, author: String, slug: String, versionString: String, platform: io.papermc.hangar.model.common.Platform)
+// @el(projectId: long, author: String, slug: String, versionString: String, platform: io.papermc.hangar.model.common.Platform, project: io.papermc.hangar.model.db.projects.ProjectTable, version: io.papermc.hangar.model.db.versions.ProjectVersionTable)
 @RestController
 @RateLimit(path = "version")
 @ServletComponentScan(basePackageClasses = VersionControllerConfig.class)
@@ -72,24 +72,24 @@ public class VersionController extends HangarComponent {
     @Unlocked
     @RequireAal(1)
     @RateLimit(overdraft = 5, refillTokens = 1, refillSeconds = 5)
-    @PermissionRequired(type = PermissionType.PROJECT, perms = NamedPermission.CREATE_VERSION, args = "{#projectId}")
-    @PostMapping(path = "/version/{id}/upload", consumes = MediaType.MULTIPART_FORM_DATA_VALUE, produces = MediaType.APPLICATION_JSON_VALUE)
-    public ResponseEntity<PendingVersion> create(@PathVariable("id") final long projectId,
+    @PermissionRequired(type = PermissionType.PROJECT, perms = NamedPermission.CREATE_VERSION, args = "{#project}")
+    @PostMapping(path = "/version/{projectId}/upload", consumes = MediaType.MULTIPART_FORM_DATA_VALUE, produces = MediaType.APPLICATION_JSON_VALUE)
+    public ResponseEntity<PendingVersion> create(@PathVariable("projectId") final ProjectTable project,
                                                  @RequestPart(required = false) @Size(max = 3, message = "version.new.error.invalidNumOfPlatforms") final List<@Valid MultipartFile> files,
                                                  @RequestPart @Size(min = 1, max = 3, message = "version.new.error.invalidNumOfPlatforms") final List<@Valid MultipartFileOrUrl> data,
                                                  @RequestPart @NotBlank final String channel) {
         // Use separate lists to hack around multipart form data limitations
-        return ResponseEntity.ok(this.versionFactory.createPendingVersion(projectId, data, files, channel, true));
+        return ResponseEntity.ok(this.versionFactory.createPendingVersion(project, data, files, channel, true));
     }
 
     @Unlocked
     @RequireAal(1)
     @RateLimit(overdraft = 3, refillTokens = 1, refillSeconds = 30)
     @ResponseStatus(HttpStatus.OK)
-    @PermissionRequired(type = PermissionType.PROJECT, perms = NamedPermission.CREATE_VERSION, args = "{#projectId}")
-    @PostMapping(path = "/version/{id}/create", consumes = MediaType.APPLICATION_JSON_VALUE)
-    public void createVersion(@PathVariable("id") final long projectId, @RequestBody @Valid final PendingVersion pendingVersion) {
-        this.versionFactory.publishPendingVersion(projectId, pendingVersion);
+    @PermissionRequired(type = PermissionType.PROJECT, perms = NamedPermission.CREATE_VERSION, args = "{#project}")
+    @PostMapping(path = "/version/{projectId}/create", consumes = MediaType.APPLICATION_JSON_VALUE)
+    public void createVersion(@PathVariable("projectId") final ProjectTable project, @RequestBody @Valid final PendingVersion pendingVersion) {
+        this.versionFactory.publishPendingVersion(project, pendingVersion);
     }
 
     @Unlocked
@@ -98,20 +98,16 @@ public class VersionController extends HangarComponent {
     @ResponseStatus(HttpStatus.OK)
     @PermissionRequired(type = PermissionType.PROJECT, perms = NamedPermission.EDIT_VERSION, args = "{#projectId}")
     @PostMapping(path = "/version/{projectId}/{versionId}/saveDescription", consumes = MediaType.APPLICATION_JSON_VALUE)
-    public void saveDescription(@PathVariable final long projectId, @PathVariable final long versionId, @RequestBody @Valid final StringContent stringContent) {
+    public void saveDescription(@PathVariable("projectId") final ProjectTable projectId, @PathVariable("versionId") final ProjectVersionTable version, @RequestBody @Valid final StringContent stringContent) {
         if (stringContent.getContent().length() > this.config.pages().maxLen()) {
             throw new HangarApiException(HttpStatus.BAD_REQUEST, "page.new.error.maxLength");
         }
 
-        final ProjectVersionTable projectVersionTable = this.versionService.getProjectVersionTable(versionId);
-        if (projectVersionTable == null) {
-            throw new HangarApiException(HttpStatus.NOT_FOUND);
-        }
-        final String oldDesc = projectVersionTable.getDescription();
+        final String oldDesc = version.getDescription();
         final String newDesc = stringContent.getContent().trim();
-        projectVersionTable.setDescription(newDesc);
-        this.versionService.updateProjectVersionTable(projectVersionTable);
-        this.actionLogger.version(LogAction.VERSION_DESCRIPTION_CHANGED.create(VersionContext.of(projectId, versionId), newDesc, oldDesc));
+        version.setDescription(newDesc);
+        this.versionService.updateProjectVersionTable(version);
+        this.actionLogger.version(LogAction.VERSION_DESCRIPTION_CHANGED.create(VersionContext.of(projectId.getId(), version.getId()), newDesc, oldDesc));
     }
 
     @Unlocked
@@ -120,8 +116,8 @@ public class VersionController extends HangarComponent {
     @PermissionRequired(type = PermissionType.PROJECT, perms = NamedPermission.EDIT_VERSION, args = "{#projectId}")
     @RateLimit(overdraft = 5, refillTokens = 1, refillSeconds = 10)
     @PostMapping(path = "/version/{projectId}/{versionId}/savePlatformVersions", consumes = MediaType.APPLICATION_JSON_VALUE)
-    public void savePlatformVersions(@PathVariable final long projectId, @PathVariable final long versionId, @RequestBody @Valid final UpdatePlatformVersions updatePlatformVersions) {
-        this.versionDependencyService.updateVersionPlatformVersions(projectId, versionId, updatePlatformVersions);
+    public void savePlatformVersions(@PathVariable("projectId") final ProjectTable projectId, @PathVariable("versionId") final ProjectVersionTable version, @RequestBody @Valid final UpdatePlatformVersions updatePlatformVersions) {
+        this.versionDependencyService.updateVersionPlatformVersions(version, updatePlatformVersions);
     }
 
     @Unlocked
@@ -130,8 +126,8 @@ public class VersionController extends HangarComponent {
     @PermissionRequired(type = PermissionType.PROJECT, perms = NamedPermission.EDIT_VERSION, args = "{#projectId}")
     @RateLimit(overdraft = 5, refillTokens = 1, refillSeconds = 10)
     @PostMapping(path = "/version/{projectId}/{versionId}/savePluginDependencies", consumes = MediaType.APPLICATION_JSON_VALUE)
-    public void savePluginDependencies(@PathVariable final long projectId, @PathVariable final long versionId, @RequestBody @Valid final UpdatePluginDependencies updatePluginDependencies) {
-        this.versionDependencyService.updateVersionPluginDependencies(projectId, versionId, updatePluginDependencies);
+    public void savePluginDependencies(@PathVariable("projectId") final ProjectTable projectId, @PathVariable("versionId") final ProjectVersionTable version, @RequestBody @Valid final UpdatePluginDependencies updatePluginDependencies) {
+        this.versionDependencyService.updateVersionPluginDependencies(version, updatePluginDependencies);
     }
 
     @Unlocked
@@ -140,11 +136,11 @@ public class VersionController extends HangarComponent {
     @RateLimit(overdraft = 5, refillTokens = 1, refillSeconds = 10)
     @PermissionRequired(type = PermissionType.PROJECT, perms = NamedPermission.EDIT_SUBJECT_SETTINGS, args = "{#projectId}")
     @PostMapping(path = "/version/{projectId}/{versionId}/pinned")
-    public void setPinnedStatus(@PathVariable final long projectId, @PathVariable final long versionId, @RequestParam final boolean value) {
+    public void setPinnedStatus(@PathVariable("projectId") final ProjectTable projectId, @PathVariable("versionId") final ProjectVersionTable version, @RequestParam final boolean value) {
         if (value) {
-            this.pinnedVersionService.addPinnedVersion(projectId, versionId);
+            this.pinnedVersionService.addPinnedVersion(projectId, version);
         } else {
-            this.pinnedVersionService.deletePinnedVersion(projectId, versionId);
+            this.pinnedVersionService.deletePinnedVersion(projectId, version);
         }
     }
 
@@ -154,7 +150,7 @@ public class VersionController extends HangarComponent {
     @RateLimit(overdraft = 3, refillTokens = 1, refillSeconds = 30)
     @PermissionRequired(type = PermissionType.PROJECT, perms = NamedPermission.DELETE_VERSION, args = "{#projectId}")
     @PostMapping(path = "/version/{projectId}/{versionId}/delete", consumes = MediaType.APPLICATION_JSON_VALUE)
-    public void softDeleteVersion(@PathVariable final long projectId, @PathVariable("versionId") final ProjectVersionTable version, @RequestBody @Valid final StringContent commentContent) {
+    public void softDeleteVersion(@PathVariable("projectId") final ProjectTable projectId, @PathVariable("versionId") final ProjectVersionTable version, @RequestBody @Valid final StringContent commentContent) {
         this.versionService.softDeleteVersion(projectId, version, commentContent.getContent());
     }
 
@@ -162,16 +158,16 @@ public class VersionController extends HangarComponent {
     @ResponseStatus(HttpStatus.NO_CONTENT)
     @PermissionRequired(NamedPermission.HARD_DELETE_VERSION)
     @PostMapping(path = "/version/{projectId}/{versionId}/hardDelete", consumes = MediaType.APPLICATION_JSON_VALUE)
-    public void hardDeleteVersion(@PathVariable("projectId") final ProjectTable projectTable, @PathVariable("versionId") final ProjectVersionTable projectVersionTable, @RequestBody @Valid final StringContent commentContent) {
-        this.versionService.hardDeleteVersion(projectTable, projectVersionTable, commentContent.getContent());
+    public void hardDeleteVersion(@PathVariable("projectId") final ProjectTable projectId, @PathVariable("versionId") final ProjectVersionTable projectVersionTable, @RequestBody @Valid final StringContent commentContent) {
+        this.versionService.hardDeleteVersion(projectId, projectVersionTable, commentContent.getContent());
     }
 
     @Unlocked
     @ResponseStatus(HttpStatus.CREATED)
     @PermissionRequired(NamedPermission.RESTORE_VERSION)
     @PostMapping("/version/{projectId}/{versionId}/restore")
-    public void restoreVersion(@PathVariable final long projectId, @PathVariable("versionId") final ProjectVersionTable version) {
-        this.versionService.restoreVersion(projectId, version);
+    public void restoreVersion(@PathVariable("projectId") final ProjectTable projectId, @PathVariable("versionId") final ProjectVersionTable version) {
+        this.versionService.restoreVersion(projectId.getId(), version);
     }
 
     @ErrorRedirect
@@ -186,7 +182,7 @@ public class VersionController extends HangarComponent {
     @ResponseStatus(HttpStatus.NO_CONTENT)
     @RateLimit(overdraft = 5, refillTokens = 1, refillSeconds = 60)
     @GetMapping("/version/{versionId}/{platform}/track")
-    public void trackDownload(@PathVariable final long versionId, @PathVariable final Platform platform) {
+    public void trackDownload(@PathVariable final ProjectVersionTable versionId, @PathVariable final Platform platform) {
         this.versionService.trackDownload(versionId, platform);
     }
 }

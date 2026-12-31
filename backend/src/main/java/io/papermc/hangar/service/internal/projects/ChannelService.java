@@ -74,7 +74,7 @@ public class ChannelService extends HangarComponent {
 
     @Transactional
     public void editProjectChannel(final long channelId, final String name, final String description, final Color color, final long projectId, final Set<ChannelFlag> flags) {
-        final ProjectChannelTable projectChannelTable = this.getProjectChannel(channelId);
+        final ProjectChannelTable projectChannelTable = this.projectChannelsDAO.getProjectChannel(projectId, channelId);
         if (projectChannelTable == null) {
             throw new HangarApiException(HttpStatus.NOT_FOUND);
         }
@@ -124,7 +124,7 @@ public class ChannelService extends HangarComponent {
     @Transactional
     public void deleteProjectChannel(final long projectId, final long channelId) {
         final HangarChannel hangarChannel = this.hangarProjectsDAO.getHangarChannel(channelId);
-        if (hangarChannel == null) {
+        if (hangarChannel == null || hangarChannel.getProjectId() != projectId) {
             throw new HangarApiException(HttpStatus.NOT_FOUND);
         }
         if (hangarChannel.getFlags().contains(ChannelFlag.FROZEN)) {

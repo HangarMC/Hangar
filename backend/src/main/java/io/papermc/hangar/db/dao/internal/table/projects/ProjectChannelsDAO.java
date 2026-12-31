@@ -35,4 +35,7 @@ public interface ProjectChannelsDAO {
 
     @SqlQuery("SELECT * FROM project_channels WHERE id = :channelId")
     ProjectChannelTable getProjectChannel(long channelId);
+
+    @SqlQuery("SELECT * FROM project_channels WHERE project_id = :projectId AND id = :channelId")
+    ProjectChannelTable getProjectChannel(long projectId, long channelId);
 }
