@@ -10,8 +10,10 @@ import io.papermc.hangar.model.common.Platform;
 import io.papermc.hangar.model.common.projects.Visibility;
 import io.papermc.hangar.model.db.projects.ProjectTable;
 import io.papermc.hangar.model.db.versions.ProjectVersionTable;
+import io.papermc.hangar.model.db.versions.downloads.ProjectVersionDownloadTable;
 import io.papermc.hangar.model.internal.logs.LogAction;
 import io.papermc.hangar.model.internal.logs.contexts.VersionContext;
+import io.papermc.hangar.model.internal.versions.FileHashError;
 import io.papermc.hangar.components.stats.StatService;
 import io.papermc.hangar.service.internal.file.FileService;
 import io.papermc.hangar.service.internal.projects.ProjectFactory;
@@ -22,6 +24,7 @@ import io.papermc.hangar.util.CryptoUtils;
 import io.papermc.hangar.util.StringUtils;
 import java.io.IOException;
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.List;
 import org.checkerframework.checker.nullness.qual.Nullable;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -57,20 +60,28 @@ public class VersionService extends HangarComponent {
     }
 
     @Transactional
-    public List<String> updateFileHashes() {
-        final List<String> errors = new ArrayList<>();
+    public List<FileHashError> updateFileHashes() {
+        final List<FileHashError> errors = Collections.synchronizedList(new ArrayList<>());
         this.projectVersionDownloadsDAO.getDownloads().parallelStream().forEach(downloadTable -> {
             if (downloadTable.getHash() == null || downloadTable.getFileName() == null) {
                 return;
             }
 
             final ProjectVersionTable versionTable = this.projectVersionsDAO.getProjectVersionTable(downloadTable.getVersionId());
+            if (versionTable == null) {
+                errors.add(new FileHashError("Download " + downloadTable.getId() + " has no version " + downloadTable.getVersionId(), null));
+                return;
+            }
             final ProjectTable projectTable = this.projectsDAO.getById(versionTable.getProjectId());
+            if (projectTable == null) {
+                errors.add(new FileHashError("Download " + downloadTable.getId() + " has no project " + versionTable.getProjectId(), null));
+                return;
+            }
             final Platform platform = downloadTable.getDownloadPlatform();
             final String versionPath = this.projectFiles.getVersionDir(projectTable.getOwnerName(), projectTable.getSlug(),
                 versionTable.getVersionString(), platform, downloadTable.getFileName());
             if (!this.fileService.exists(versionPath)) {
-                errors.add("File does not exist at path " + versionPath);
+                errors.add(FileHashError.forVersion("File does not exist at path " + versionPath, projectTable, versionTable));
                 return;
             }
 
@@ -78,18 +89,66 @@ public class VersionService extends HangarComponent {
             try {
                 bytes = this.fileService.bytes(versionPath);
             } catch (final IOException e) {
-                errors.add("Error reading bytes of path " + versionPath);
+                errors.add(FileHashError.forVersion("Error reading bytes of path " + versionPath, projectTable, versionTable));
                 return;
             }
 
             final String hash = CryptoUtils.sha256ToHex(bytes);
             if (hash == null) {
-                errors.add("Could not generate hash for " + versionPath);
+                errors.add(FileHashError.forVersion("Could not generate hash for " + versionPath, projectTable, versionTable));
                 return;
             }
 
             this.projectVersionDownloadsDAO.updateHash(downloadTable.getId(), hash);
         });
+        return errors;
+    }
+
+    public List<FileHashError> verifyFileHashes() {
+        final List<FileHashError> errors = new ArrayList<>();
+        for (final ProjectVersionDownloadTable download : this.projectVersionDownloadsDAO.getDownloads()) {
+            if (download.getFileName() == null && download.getExternalUrl() != null) {
+                continue;
+            }
+            final ProjectVersionTable version = this.projectVersionsDAO.getProjectVersionTable(download.getVersionId());
+            if (version == null) {
+                errors.add(new FileHashError("Download " + download.getId() + " has no version " + download.getVersionId(), null));
+                continue;
+            }
+            final ProjectTable project = this.projectsDAO.getById(version.getProjectId());
+            if (project == null) {
+                errors.add(new FileHashError("Download " + download.getId() + " has no project " + version.getProjectId(), null));
+                continue;
+            }
+            if (download.getFileName() == null) {
+                errors.add(FileHashError.forVersion("Download " + download.getId() + " has no file name or external URL", project, version));
+                continue;
+            }
+            if (download.getHash() == null || download.getHash().isBlank()) {
+                errors.add(FileHashError.forVersion("Download " + download.getId() + " has no SHA-256 hash", project, version));
+                continue;
+            }
+            final String path = this.projectFiles.getVersionDir(project.getOwnerName(), project.getSlug(),
+                version.getVersionString(), download.getDownloadPlatform(), download.getFileName());
+            if (!this.fileService.exists(path)) {
+                errors.add(FileHashError.forVersion("File does not exist for download " + download.getId() + " at path " + path, project, version));
+                continue;
+            }
+
+            final String hash;
+            try {
+                hash = CryptoUtils.sha256ToHex(this.fileService.bytes(path));
+            } catch (final IOException e) {
+                errors.add(FileHashError.forVersion("Error reading download " + download.getId() + " at path " + path + ": " + e.getMessage(), project, version));
+                continue;
+            }
+            if (hash == null) {
+                errors.add(FileHashError.forVersion("Could not generate hash for download " + download.getId() + " at path " + path, project, version));
+            } else if (!hash.equalsIgnoreCase(download.getHash())) {
+                errors.add(FileHashError.forVersion("SHA-256 mismatch for download " + download.getId() + " at path " + path
+                    + ": expected " + download.getHash() + ", actual " + hash, project, version));
+            }
+        }
         return errors;
     }
 

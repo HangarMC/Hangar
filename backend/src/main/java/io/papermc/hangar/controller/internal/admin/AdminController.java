@@ -34,6 +34,7 @@ import io.papermc.hangar.model.internal.api.requests.admin.ChangeRoleForm;
 import io.papermc.hangar.model.internal.logs.HangarLoggedAction;
 import io.papermc.hangar.model.internal.logs.LogAction;
 import io.papermc.hangar.model.internal.logs.contexts.UserContext;
+import io.papermc.hangar.model.internal.versions.FileHashError;
 import io.papermc.hangar.security.annotations.permission.PermissionRequired;
 import io.papermc.hangar.security.annotations.ratelimit.RateLimit;
 import io.papermc.hangar.security.annotations.unlocked.Unlocked;
@@ -122,8 +123,16 @@ public class AdminController extends HangarComponent {
     @PostMapping(path = "/updateHashes")
     @PermissionRequired(NamedPermission.MANUAL_VALUE_CHANGES)
     @RateLimit(overdraft = 1, refillSeconds = RateLimit.MAX_REFILL_DELAY, refillTokens = 1)
-    public List<String> updateHashes() {
+    public List<FileHashError> updateHashes() {
         return this.versionService.updateFileHashes();
+    }
+
+    @ResponseStatus(HttpStatus.OK)
+    @PostMapping(path = "/verifyHashes")
+    @PermissionRequired(NamedPermission.MANUAL_VALUE_CHANGES)
+    @RateLimit(overdraft = 1, refillSeconds = RateLimit.MAX_REFILL_DELAY, refillTokens = 1)
+    public List<FileHashError> verifyHashes() {
+        return this.versionService.verifyFileHashes();
     }
 
     @ResponseStatus(HttpStatus.OK)

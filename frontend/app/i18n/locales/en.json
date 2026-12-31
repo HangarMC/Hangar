@@ -1106,7 +1106,19 @@
     "missingFileProjects": "Missing File",
     "empty": "Empty! All good!",
     "jobRetryScheduled": "Job retry scheduled",
-    "reportQueued": "Health Report queued"
+    "reportQueued": "Health Report queued",
+    "hashes": {
+      "title": "File hashes",
+      "description": "Verify uploaded files against their stored SHA-256 hashes, or recalculate the stored hashes.",
+      "limitations": "External downloads are not checked. Verification cannot detect changes made before the stored hashes were last updated.",
+      "verify": "Verify hashes",
+      "update": "Recalculate hashes",
+      "updateWarning": "This replaces stored hashes with hashes of the current files, including any modified files, and may erase evidence of tampering. Verify and investigate discrepancies first. Downloads without a stored hash or filename are skipped.",
+      "verifyCompleted": "Hash verification completed",
+      "updateCompleted": "Hash recalculation completed",
+      "noErrors": "No problems reported.",
+      "requestFailed": "The request failed or was interrupted. The operation may still be running on the server, and recalculation may have changed some hashes. Check before retrying."
+    }
   },
   "reviews": {
     "headline": "{0} released {1} on ",

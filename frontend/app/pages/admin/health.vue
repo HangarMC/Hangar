@@ -1,4 +1,5 @@
 <script lang="ts" setup>
+import { NamedPermission } from "#shared/types/backend";
 import { useHealthReport } from "~/composables/useData";
 
 definePageMeta({
@@ -9,7 +10,17 @@ const i18n = useI18n();
 const route = useRoute("admin-health");
 const { healthReport, healthReportRefresh } = useHealthReport();
 
+interface FileHashError {
+  message: string;
+  version?: { owner: string; project: string; version: string } | null;
+}
+
 const queueing = ref(false);
+const canManageHashes = computed(() => hasPerms(NamedPermission.ManualValueChanges));
+const hashAction = ref<"verify" | "update" | null>(null);
+const hashResult = ref<{ action: "verify" | "update"; errors: FileHashError[] } | null>(null);
+const hashRequestFailed = ref(false);
+const updateHashesModal = useTemplateRef("updateHashesModal");
 
 const report = computed(() => healthReport.value?.finished);
 const missingFiles = computed(() => report.value?.missingFiles || []);
@@ -44,6 +55,23 @@ async function queue() {
     handleRequestError(err);
   } finally {
     queueing.value = false;
+  }
+}
+
+async function runHashAction(action: "verify" | "update") {
+  if (hashAction.value !== null) return;
+  hashAction.value = action;
+  hashResult.value = null;
+  hashRequestFailed.value = false;
+  updateHashesModal.value?.close();
+  try {
+    const errors = await useInternalApi<FileHashError[]>(`admin/${action}Hashes`, "POST", undefined, { timeout: 0 });
+    hashResult.value = { action, errors };
+  } catch (err) {
+    hashRequestFailed.value = true;
+    handleRequestError(err);
+  } finally {
+    hashAction.value = null;
   }
 }
 
@@ -266,6 +294,52 @@ useSeo(computed(() => ({ title: i18n.t("health.title"), route })));
       <h2 class="text-lg font-bold">No report available yet</h2>
       <p class="mt-1 max-w-md text-gray-secondary">Queue a report to check for missing files, stale projects, hidden projects and failed jobs.</p>
       <Button class="mt-4" :loading="queueing" @click="queue">Queue report</Button>
+    </Card>
+
+    <Card v-if="canManageHashes" flat class="mt-4">
+      <h2 class="text-lg font-bold">{{ i18n.t("health.hashes.title") }}</h2>
+      <p class="mt-1 text-sm text-gray-secondary">{{ i18n.t("health.hashes.description") }}</p>
+      <p class="mt-1 text-sm text-gray-secondary">{{ i18n.t("health.hashes.limitations") }}</p>
+      <div class="mt-3 flex flex-wrap gap-2">
+        <Button :disabled="hashAction !== null" :loading="hashAction === 'verify'" @click="runHashAction('verify')">
+          {{ i18n.t("health.hashes.verify") }}
+        </Button>
+        <Modal ref="updateHashesModal" :title="i18n.t('health.hashes.update')">
+          <template #activator="{ on }">
+            <Button variant="ghost" tone="danger" :disabled="hashAction !== null" :loading="hashAction === 'update'" v-on="on">
+              {{ i18n.t("health.hashes.update") }}
+            </Button>
+          </template>
+          <Alert type="danger">{{ i18n.t("health.hashes.updateWarning") }}</Alert>
+          <template #footer="{ on }">
+            <Button variant="ghost" tone="neutral" v-on="on">{{ i18n.t("general.cancel") }}</Button>
+            <Button tone="danger" :disabled="hashAction !== null" @click="runHashAction('update')">
+              {{ i18n.t("health.hashes.update") }}
+            </Button>
+          </template>
+        </Modal>
+      </div>
+      <Alert v-if="hashRequestFailed" class="mt-3" type="danger">{{ i18n.t("health.hashes.requestFailed") }}</Alert>
+      <div v-if="hashResult" class="mt-3" role="status">
+        <h3 class="font-semibold">
+          {{ i18n.t(hashResult.action === "verify" ? "health.hashes.verifyCompleted" : "health.hashes.updateCompleted") }}
+        </h3>
+        <p v-if="hashResult.errors.length === 0" class="mt-1 text-sm text-gray-secondary">{{ i18n.t("health.hashes.noErrors") }}</p>
+        <ul v-else class="mt-1 max-h-xs overflow-auto list-disc pl-5 text-sm">
+          <li v-for="(error, index) in hashResult.errors" :key="index" class="break-all">
+            <Link
+              v-if="error.version"
+              :to="{
+                name: 'user-project-versions-version',
+                params: { user: error.version.owner, project: error.version.project, version: error.version.version },
+              }"
+            >
+              {{ error.version.owner }}/{{ error.version.project }} &middot; {{ error.version.version }}
+            </Link>
+            <span v-if="error.version">: </span>{{ error.message }}
+          </li>
+        </ul>
+      </div>
     </Card>
   </div>
 </template>

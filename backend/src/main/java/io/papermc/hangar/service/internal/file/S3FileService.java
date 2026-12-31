@@ -50,7 +50,7 @@ public class S3FileService implements FileService {
 
     @Override
     public void deleteDirectory(final String path) {
-        final String sourceDirectory = path.replace(this.getRoot(), "");
+        final String sourceDirectory = this.directoryPrefix(path);
         for (final S3Object object : this.s3Client.listObjectsV2Paginator(builder -> builder.bucket(this.config.bucket()).prefix(sourceDirectory)).contents()) {
             this.s3Client.deleteObject(builder -> builder.bucket(this.config.bucket()).key(object.key()));
         }
@@ -113,15 +113,15 @@ public class S3FileService implements FileService {
             }
         } else if (oldPath.startsWith(this.getRoot()) && newPath.startsWith(this.getRoot())) {
             // There is no renaming and there are no directories, so we have to copy and delete individual objects
-            final String sourceDirectory = oldPath.replace(this.getRoot(), "");
-            final String destinationDirectory = newPath.replace(this.getRoot(), "");
+            final String sourceDirectory = this.directoryPrefix(oldPath);
+            final String destinationDirectory = this.directoryPrefix(newPath);
             for (final S3Object object : this.s3Client.listObjectsV2Paginator(builder -> builder.bucket(this.config.bucket()).prefix(sourceDirectory)).contents()) {
                 final String key = object.key();
                 this.s3Client.copyObject(builder -> builder
                         .sourceBucket(this.config.bucket())
                         .sourceKey(key)
                         .destinationBucket(this.config.bucket())
-                        .destinationKey(key.replace(sourceDirectory, destinationDirectory))
+                        .destinationKey(destinationDirectory + key.substring(sourceDirectory.length()))
                 );
                 this.s3Template.deleteObject(this.config.bucket(), key);
             }
@@ -142,6 +142,12 @@ public class S3FileService implements FileService {
         } else {
             return path + "/" + fileName;
         }
+    }
+
+    private String directoryPrefix(final String path) {
+        final String root = this.getRoot();
+        final String key = path.startsWith(root) ? path.substring(root.length()) : path;
+        return key.isEmpty() || key.endsWith("/") ? key : key + "/";
     }
 
     @Override
