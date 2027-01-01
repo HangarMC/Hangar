@@ -46,6 +46,7 @@ import io.papermc.hangar.service.internal.projects.ProjectFactory;
 import io.papermc.hangar.service.internal.projects.ProjectService;
 import io.papermc.hangar.service.internal.users.UserService;
 import io.papermc.hangar.service.internal.versions.ReviewService;
+import io.papermc.hangar.components.hashverification.HashVerificationService;
 import io.papermc.hangar.service.internal.versions.VersionService;
 import io.swagger.v3.oas.annotations.media.ArraySchema;
 import io.swagger.v3.oas.annotations.media.Content;
@@ -72,6 +73,8 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 
+import static io.papermc.hangar.components.hashverification.HashVerificationService.*;
+
 @Unlocked
 @RestController
 @RateLimit(path = "admin")
@@ -89,12 +92,13 @@ public class AdminController extends HangarComponent {
     private final ProjectService projectService;
     private final ProjectAdminService projectAdminService;
     private final VersionService versionService;
+    private final HashVerificationService hashVerificationService;
     private final ReviewService reviewService;
     private final RolesDAO rolesDAO;
     private final AvatarService avatarService;
 
     @Autowired
-    public AdminController(final AuthService authService, final StatService statService, final UserService userService, final ObjectMapper mapper, final GlobalRoleService globalRoleService, final ProjectFactory projectFactory, final ProjectService projectService, final ProjectAdminService projectAdminService, final VersionService versionService, final ReviewService reviewService, final RolesDAO rolesDAO, final AvatarService avatarService) {
+    public AdminController(final AuthService authService, final StatService statService, final UserService userService, final ObjectMapper mapper, final GlobalRoleService globalRoleService, final ProjectFactory projectFactory, final ProjectService projectService, final ProjectAdminService projectAdminService, final VersionService versionService, final HashVerificationService hashVerificationService, final ReviewService reviewService, final RolesDAO rolesDAO, final AvatarService avatarService) {
         this.authService = authService;
         this.statService = statService;
         this.userService = userService;
@@ -104,6 +108,7 @@ public class AdminController extends HangarComponent {
         this.projectService = projectService;
         this.projectAdminService = projectAdminService;
         this.versionService = versionService;
+        this.hashVerificationService = hashVerificationService;
         this.reviewService = reviewService;
         this.rolesDAO = rolesDAO;
         this.avatarService = avatarService;
@@ -131,8 +136,14 @@ public class AdminController extends HangarComponent {
     @PostMapping(path = "/verifyHashes")
     @PermissionRequired(NamedPermission.MANUAL_VALUE_CHANGES)
     @RateLimit(overdraft = 1, refillSeconds = RateLimit.MAX_REFILL_DELAY, refillTokens = 1)
-    public List<FileHashError> verifyHashes() {
-        return this.versionService.verifyFileHashes();
+    public void verifyHashes() {
+        this.hashVerificationService.queue(this.getHangarPrincipal().getName());
+    }
+
+    @GetMapping(path = "/verifyHashes")
+    @PermissionRequired(NamedPermission.MANUAL_VALUE_CHANGES)
+    public @Nullable HashVerificationService.Report getHashVerification() {
+        return this.hashVerificationService.latest();
     }
 
     @ResponseStatus(HttpStatus.OK)

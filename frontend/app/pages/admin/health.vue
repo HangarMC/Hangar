@@ -15,12 +15,24 @@ interface FileHashError {
   version?: { owner: string; project: string; version: string } | null;
 }
 
+interface HashVerificationReport {
+  queuedBy: string;
+  queuedAt: string;
+  finishedAt: string | null;
+  status: "queued" | "done" | "failed";
+  errors: FileHashError[] | null;
+}
+
 const queueing = ref(false);
 const canManageHashes = computed(() => hasPerms(NamedPermission.ManualValueChanges));
 const hashAction = ref<"verify" | "update" | null>(null);
 const hashResult = ref<{ action: "verify" | "update"; errors: FileHashError[] } | null>(null);
+const verificationReport = ref<HashVerificationReport | null>(null);
 const hashRequestFailed = ref(false);
 const updateHashesModal = useTemplateRef("updateHashesModal");
+let verificationTimer: ReturnType<typeof setTimeout> | undefined;
+let disposed = false;
+let verificationRequest = 0;
 
 const report = computed(() => healthReport.value?.finished);
 const missingFiles = computed(() => report.value?.missingFiles || []);
@@ -65,15 +77,76 @@ async function runHashAction(action: "verify" | "update") {
   hashRequestFailed.value = false;
   updateHashesModal.value?.close();
   try {
-    const errors = await useInternalApi<FileHashError[]>(`admin/${action}Hashes`, "POST", undefined, { timeout: 0 });
-    hashResult.value = { action, errors };
+    if (action === "verify") {
+      clearTimeout(verificationTimer);
+      verificationRequest++;
+      await useInternalApi("admin/verifyHashes", "POST");
+      await refreshVerification();
+    } else {
+      const errors = await useInternalApi<FileHashError[]>("admin/updateHashes", "POST", undefined, { timeout: 0 });
+      hashResult.value = { action, errors };
+    }
   } catch (err) {
     hashRequestFailed.value = true;
     handleRequestError(err);
+    if (action === "verify" && !disposed) scheduleVerificationRefresh();
   } finally {
     hashAction.value = null;
   }
 }
+
+async function refreshVerification() {
+  clearTimeout(verificationTimer);
+  const request = ++verificationRequest;
+  let report: HashVerificationReport | null;
+  try {
+    report = await useInternalApi<HashVerificationReport | null>("admin/verifyHashes");
+  } catch (err) {
+    if (disposed || request !== verificationRequest) return;
+    throw err;
+  }
+  if (disposed || request !== verificationRequest) return;
+  verificationReport.value = report;
+  hashRequestFailed.value = false;
+  if (!disposed && verificationReport.value?.status === "queued") {
+    scheduleVerificationRefresh();
+  }
+}
+
+function scheduleVerificationRefresh() {
+  verificationTimer = setTimeout(() => {
+    refreshVerification().catch((err) => {
+      if (disposed) return;
+      if (!hashRequestFailed.value) handleRequestError(err);
+      hashRequestFailed.value = true;
+      scheduleVerificationRefresh();
+    });
+  }, 5000);
+}
+
+onMounted(() => {
+  if (canManageHashes.value) {
+    refreshVerification().catch((err) => {
+      hashRequestFailed.value = true;
+      handleRequestError(err);
+      if (!disposed) scheduleVerificationRefresh();
+    });
+  }
+});
+
+onUnmounted(() => {
+  disposed = true;
+  verificationRequest++;
+  clearTimeout(verificationTimer);
+});
+
+const displayedHashResult = computed(() => {
+  if (hashResult.value) return hashResult.value;
+  if (verificationReport.value?.status === "done" && verificationReport.value.errors) {
+    return { action: "verify" as const, errors: verificationReport.value.errors };
+  }
+  return null;
+});
 
 useSeo(computed(() => ({ title: i18n.t("health.title"), route })));
 </script>
@@ -306,27 +379,37 @@ useSeo(computed(() => ({ title: i18n.t("health.title"), route })));
         </Button>
         <Modal ref="updateHashesModal" :title="i18n.t('health.hashes.update')">
           <template #activator="{ on }">
-            <Button variant="ghost" tone="danger" :disabled="hashAction !== null" :loading="hashAction === 'update'" v-on="on">
+            <Button
+              variant="ghost"
+              tone="danger"
+              :disabled="hashAction !== null || verificationReport?.status === 'queued'"
+              :loading="hashAction === 'update'"
+              v-on="on"
+            >
               {{ i18n.t("health.hashes.update") }}
             </Button>
           </template>
           <Alert type="danger">{{ i18n.t("health.hashes.updateWarning") }}</Alert>
           <template #footer="{ on }">
             <Button variant="ghost" tone="neutral" v-on="on">{{ i18n.t("general.cancel") }}</Button>
-            <Button tone="danger" :disabled="hashAction !== null" @click="runHashAction('update')">
+            <Button tone="danger" :disabled="hashAction !== null || verificationReport?.status === 'queued'" @click="runHashAction('update')">
               {{ i18n.t("health.hashes.update") }}
             </Button>
           </template>
         </Modal>
       </div>
       <Alert v-if="hashRequestFailed" class="mt-3" type="danger">{{ i18n.t("health.hashes.requestFailed") }}</Alert>
-      <div v-if="hashResult" class="mt-3" role="status">
+      <Alert v-if="verificationReport?.status === 'failed'" class="mt-3" type="danger">{{ i18n.t("health.hashes.verificationFailed") }}</Alert>
+      <p v-if="verificationReport?.status === 'queued'" class="mt-3 text-sm text-gray-secondary" role="status">
+        {{ i18n.t("health.hashes.verificationPending", { user: verificationReport.queuedBy, when: verificationReport.queuedAt }) }}
+      </p>
+      <div v-if="displayedHashResult" class="mt-3" role="status">
         <h3 class="font-semibold">
-          {{ i18n.t(hashResult.action === "verify" ? "health.hashes.verifyCompleted" : "health.hashes.updateCompleted") }}
+          {{ i18n.t(displayedHashResult.action === "verify" ? "health.hashes.verifyCompleted" : "health.hashes.updateCompleted") }}
         </h3>
-        <p v-if="hashResult.errors.length === 0" class="mt-1 text-sm text-gray-secondary">{{ i18n.t("health.hashes.noErrors") }}</p>
+        <p v-if="displayedHashResult.errors.length === 0" class="mt-1 text-sm text-gray-secondary">{{ i18n.t("health.hashes.noErrors") }}</p>
         <ul v-else class="mt-1 max-h-xs overflow-auto list-disc pl-5 text-sm">
-          <li v-for="(error, index) in hashResult.errors" :key="index" class="break-all">
+          <li v-for="(error, index) in displayedHashResult.errors" :key="index" class="break-all">
             <Link
               v-if="error.version"
               :to="{

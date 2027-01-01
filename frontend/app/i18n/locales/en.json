@@ -1115,6 +1115,8 @@
       "update": "Recalculate hashes",
       "updateWarning": "This replaces stored hashes with hashes of the current files, including any modified files, and may erase evidence of tampering. Verify and investigate discrepancies first. Downloads without a stored hash or filename are skipped.",
       "verifyCompleted": "Hash verification completed",
+      "verificationPending": "Hash verification was queued by {user} on {when}. You can leave this page and return for the results. If the server restarted, queue it again.",
+      "verificationFailed": "Hash verification failed. Check the server logs and try again.",
       "updateCompleted": "Hash recalculation completed",
       "noErrors": "No problems reported.",
       "requestFailed": "The request failed or was interrupted. The operation may still be running on the server, and recalculation may have changed some hashes. Check before retrying."
