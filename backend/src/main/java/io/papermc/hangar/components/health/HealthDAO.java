@@ -1,10 +1,12 @@
 package io.papermc.hangar.components.health;
 
 import io.papermc.hangar.components.health.model.FileSizeCheck;
-import io.papermc.hangar.components.health.model.MissingFileCheck;
 import io.papermc.hangar.components.health.model.UnhealthyProject;
+import io.papermc.hangar.model.api.project.ProjectNamespace;
+import io.papermc.hangar.model.common.Platform;
 import java.util.List;
 import org.jdbi.v3.core.enums.EnumStrategy;
+import org.jdbi.v3.core.mapper.Nested;
 import org.jdbi.v3.spring.JdbiRepository;
 import org.jdbi.v3.sqlobject.config.RegisterConstructorMapper;
 import org.jdbi.v3.sqlobject.config.UseEnumStrategy;
@@ -44,21 +46,25 @@ interface HealthDAO {
     List<UnhealthyProject> getNonPublicProjects();
 
     @UseEnumStrategy(EnumStrategy.BY_ORDINAL)
-    @RegisterConstructorMapper(MissingFileCheck.class)
+    @RegisterConstructorMapper(VersionFileCheck.class)
     @SqlQuery("""
         SELECT pv.version_string,
-               p.owner_name                                        AS owner,
+               p.owner_name AS owner,
                p.slug,
-               array_agg(pvd.file_name)                            AS filenames,
-               array_agg(DISTINCT platform ORDER BY platform DESC) AS platforms
+               array_agg(pvd.file_name ORDER BY platform, pvd.id) AS filenames,
+               array_agg(platform ORDER BY platform, pvd.id) AS platforms,
+               array_agg(pvd.download_platform ORDER BY platform, pvd.id) AS download_platforms
         FROM project_versions pv
                  JOIN projects p ON p.id = pv.project_id
-                 LEFT JOIN project_version_downloads pvd ON pvd.version_id = pv.id
+                 JOIN project_version_downloads pvd ON pvd.version_id = pv.id
                  CROSS JOIN unnest(pvd.platforms) AS platform
-        WHERE pvd.id IS NOT NULL
-          AND pvd.file_name IS NOT NULL
+        WHERE pvd.file_name IS NOT NULL
         GROUP BY p.id, pv.id;""")
-    List<MissingFileCheck> getVersionsForMissingFiles();
+    List<VersionFileCheck> getVersionsForMissingFiles();
+
+    record VersionFileCheck(@Nested ProjectNamespace namespace, String versionString, List<Platform> platforms,
+                            List<String> fileNames, List<Platform> downloadPlatforms) {
+    }
 
     @RegisterConstructorMapper(FileSizeCheck.class)
     @SqlQuery("""

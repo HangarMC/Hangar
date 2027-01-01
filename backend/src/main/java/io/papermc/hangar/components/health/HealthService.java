@@ -12,7 +12,6 @@ import io.papermc.hangar.service.internal.uploads.ProjectFiles;
 import java.time.OffsetDateTime;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.concurrent.atomic.AtomicInteger;
 import org.jspecify.annotations.Nullable;
 import org.slf4j.Logger;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -51,31 +50,33 @@ class HealthService extends HangarComponent {
         return this.healthDAO.getProjectsByFileSize();
     }
 
-    private List<MissingFileCheck> getVersionsWithMissingFiles(final HealthReportTable healthReport) {
-        final List<MissingFileCheck> missingFileChecks = this.healthDAO.getVersionsForMissingFiles();
-        final AtomicInteger counter = new AtomicInteger();
-        return missingFileChecks.stream().filter(missingFileCheck -> {
-            if (counter.getAndIncrement() % 10 == 0) {
-                healthReport.setStatus("checking missing files (" + counter.get() + "/" + missingFileChecks.size() + ")");
+    List<MissingFileCheck> getVersionsWithMissingFiles(final HealthReportTable healthReport) {
+        final List<HealthDAO.VersionFileCheck> missingFileChecks = this.healthDAO.getVersionsForMissingFiles();
+        final List<MissingFileCheck> missingFiles = new ArrayList<>();
+        for (int index = 0; index < missingFileChecks.size(); index++) {
+            final HealthDAO.VersionFileCheck missingFileCheck = missingFileChecks.get(index);
+            if (index % 10 == 0) {
+                healthReport.setStatus("checking missing files (" + (index + 1) + "/" + missingFileChecks.size() + ")");
                 this.healthDAO.updateHealthReport(healthReport);
             }
             final List<Platform> platforms = missingFileCheck.platforms();
             final List<Platform> missingFilePlatforms = new ArrayList<>();
+            final List<String> missingFileNames = new ArrayList<>();
             final List<String> fileNames = missingFileCheck.fileNames();
             for (int i = 0; i < platforms.size(); i++) {
                 final Platform platform = platforms.get(i);
-                final String path = this.projectFiles.getVersionDir(missingFileCheck.namespace().getOwner(), missingFileCheck.namespace().getSlug(), missingFileCheck.versionString(), platform);
+                final String path = this.projectFiles.getVersionDir(missingFileCheck.namespace().getOwner(), missingFileCheck.namespace().getSlug(), missingFileCheck.versionString(), missingFileCheck.downloadPlatforms().get(i));
                 if (!this.fileService.exists(this.fileService.resolve(path, fileNames.get(i)))) {
                     missingFilePlatforms.add(platform);
+                    missingFileNames.add(fileNames.get(i));
                 }
             }
 
             if (!missingFilePlatforms.isEmpty()) {
-                platforms.retainAll(missingFilePlatforms);
-                return true;
+                missingFiles.add(new MissingFileCheck(missingFileCheck.namespace(), missingFileCheck.versionString(), missingFilePlatforms, missingFileNames));
             }
-            return false;
-        }).toList();
+        }
+        return missingFiles;
     }
 
     private void createNewReport(final HealthReportTable healthReport) {
